@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>مصمم الآيات القرآنية</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;800&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;800&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;700&family=Reem+Kufi:wght@400;500;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #1a6b3c;
@@ -20,27 +21,50 @@
             background-color: #f3f4f6;
         }
 
-        .quran-font {
-            font-family: 'Amiri', serif;
-        }
+        .quran-font { font-family: 'Amiri', serif; }
+        .title-font { font-family: 'Aref Ruqaa', serif; }
 
-        .title-font {
-            font-family: 'Aref Ruqaa', serif;
-        }
-
-        /* A4 Portrait page */
+        /* ===== خط الآية — متحكَّم به عبر CSS vars =====
+           --verse-font / --verse-leading تُضبط في JS عبر FONT_STACK + تمنع تشابك التشكيل.
+           حجم الخط يُحدَّد إمّا يدوياً (من المزلاج) أو تلقائياً (بحث ثنائي). */
         .page-wrapper {
-            width: 210mm;
-            height: 297mm;
+            --verse-font: 'Amiri', serif;
+            --verse-leading: 2.2;
+        }
+        .verse-text {
+            font-family: var(--verse-font);
+            line-height: var(--verse-leading);
+        }
+
+        /* كل خيار في قائمة الخط يُعرض بالخط الذي يمثّله */
+        #fontSelect option[value="amiri"]        { font-family: 'Amiri', serif; }
+        #fontSelect option[value="scheherazade"] { font-family: 'Scheherazade New', serif; }
+        #fontSelect option[value="reem-kufi"]    { font-family: 'Reem Kufi', sans-serif; }
+        #fontSelect option[value="aref-ruqaa"]   { font-family: 'Aref Ruqaa', serif; }
+        #fontSelect option[value="lateef"]       { font-family: 'Lateef', serif; }
+        #fontSelect option[value="noto-naskh"]   { font-family: 'Noto Naskh Arabic', serif; }
+
+        #fontSelect[data-font="amiri"]        { font-family: 'Amiri', serif; }
+        #fontSelect[data-font="scheherazade"] { font-family: 'Scheherazade New', serif; }
+        #fontSelect[data-font="reem-kufi"]    { font-family: 'Reem Kufi', sans-serif; }
+        #fontSelect[data-font="aref-ruqaa"]   { font-family: 'Aref Ruqaa', serif; }
+        #fontSelect[data-font="lateef"]       { font-family: 'Lateef', serif; }
+        #fontSelect[data-font="noto-naskh"]   { font-family: 'Noto Naskh Arabic', serif; }
+
+        /* ===== صفحة المعاينة — الأبعاد تُضبط عبر data-ratio ===== */
+        .page-wrapper {
             background-color: #fff;
             position: relative;
             margin: 0 auto;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
             overflow: hidden;
         }
+        .page-wrapper[data-ratio="portrait"]  { width: 210mm; height: 297mm; }
+        .page-wrapper[data-ratio="landscape"] { width: 297mm; height: 210mm; }
+        .page-wrapper[data-ratio="square"]    { width: 210mm; height: 210mm; }
 
-        /* Repeating Islamic geometric background pattern */
-        .page-wrapper::before {
+        /* نمط زخرفي خلفي — يظهر فقط عندما data-bg="none" */
+        .page-wrapper[data-bg="none"]::before {
             content: '';
             position: absolute;
             inset: 0;
@@ -49,7 +73,18 @@
             pointer-events: none;
         }
 
-        /* Outer border */
+        /* خلفيات لونية صُلبة */
+        .page-wrapper[data-bg="parchment"] {
+            background-color: #f4e4bc;
+            background-image:
+                radial-gradient(ellipse at top left,     rgba(255,255,255,0.35) 0%, transparent 45%),
+                radial-gradient(ellipse at bottom right, rgba(160,120,60,0.18)  0%, transparent 45%);
+        }
+        .page-wrapper[data-bg="cream"]      { background-color: #faf3e0; }
+        .page-wrapper[data-bg="dark-navy"]  { background-color: #0d1b2a; }
+        .page-wrapper[data-bg="dark-solid"] { background-color: #1a1a1a; }
+
+        /* الإطار الخارجي */
         .outer-border {
             position: absolute;
             top: 6mm; bottom: 6mm; left: 6mm; right: 6mm;
@@ -57,7 +92,7 @@
             border-radius: 12px;
         }
 
-        /* Inner border */
+        /* الإطار الداخلي */
         .inner-border {
             position: absolute;
             top: 10mm; bottom: 10mm; left: 10mm; right: 10mm;
@@ -70,7 +105,7 @@
             background-color: rgba(255, 255, 255, 0.92);
         }
 
-        /* Corner ornaments */
+        /* زوايا زخرفية — الزوايا الكلاسيكية (SVG L-shape) الافتراضية */
         .corner {
             position: absolute;
             width: 60px;
@@ -78,13 +113,38 @@
             background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M0,0 L100,0 L100,20 L20,20 L20,100 L0,100 Z" fill="%23d4af37"/><path d="M10,10 L90,10 L90,30 L30,30 L30,90 L10,90 Z" fill="%231a6b3c"/></svg>');
             background-size: contain;
             background-repeat: no-repeat;
+            z-index: 10; /* فوق الإطار الداخلي والخلفية دائماً */
         }
         .corner-tl { top: 7mm; left: 7mm; transform: rotate(0deg); }
         .corner-tr { top: 7mm; right: 7mm; transform: rotate(90deg); }
         .corner-br { bottom: 7mm; right: 7mm; transform: rotate(180deg); }
         .corner-bl { bottom: 7mm; left: 7mm; transform: rotate(270deg); }
 
-        /* Decorative divider */
+        /* ===== زخرفة الزوايا (data-corner) — تستبدل الزوايا الكلاسيكية بأيقونة نمطية ===== */
+        .page-wrapper[data-corner="ornament"]      .corner { background-image: url('icons/ornament.png'); }
+        .page-wrapper[data-corner="colored-star"]  .corner { background-image: url('icons/colored pattern.png'); }
+        .page-wrapper[data-corner="outline-star"]  .corner { background-image: url('icons/pattern.png'); }
+        .page-wrapper[data-corner="rosette"]       .corner { background-image: url('icons/pattern 3.png'); }
+        .page-wrapper[data-corner="gold-star"]     .corner { background-image: url('icons/pattern 4.png'); }
+        .page-wrapper[data-corner="islamic-star"]  .corner { background-image: url('icons/islamic-pattern.png'); }
+        .page-wrapper[data-corner="bismillah"]     .corner { background-image: url('icons/bismillah.png'); }
+        .page-wrapper[data-corner="rub-el-hizb"]   .corner { background-image: url('icons/rub-el-hizb.png'); }
+        .page-wrapper[data-corner="mihrab"]        .corner { background-image: url('icons/pattern 5.png'); }
+        .page-wrapper[data-corner="none"]          .corner { display: none; }
+
+        /* للأيقونات النمطية (غير الكلاسيكية) نُلغي الدوران ونُكبّرها قليلاً */
+        .page-wrapper[data-corner]:not([data-corner="classic"]):not([data-corner="none"]) .corner-tl,
+        .page-wrapper[data-corner]:not([data-corner="classic"]):not([data-corner="none"]) .corner-tr,
+        .page-wrapper[data-corner]:not([data-corner="classic"]):not([data-corner="none"]) .corner-br,
+        .page-wrapper[data-corner]:not([data-corner="classic"]):not([data-corner="none"]) .corner-bl {
+            transform: none;
+        }
+        .page-wrapper[data-corner]:not([data-corner="classic"]):not([data-corner="none"]) .corner {
+            width: 72px;
+            height: 72px;
+        }
+
+        /* فاصل زخرفي */
         .divider {
             display: flex;
             align-items: center;
@@ -104,7 +164,7 @@
             flex-shrink: 0;
         }
 
-        /* Verse frame — the central decorative area */
+        /* إطار الآية */
         .verse-frame {
             border: 1px solid var(--accent);
             border-radius: 16px;
@@ -121,28 +181,48 @@
             opacity: 0.25;
             font-family: 'Amiri', serif;
         }
-        .verse-frame::before {
-            content: '\FD3F';
-            top: -8px;
-            right: 16px;
-        }
-        .verse-frame::after {
-            content: '\FD3E';
-            bottom: -8px;
-            left: 16px;
-        }
+        .verse-frame::before { content: '\FD3F'; top: -8px; right: 16px; }
+        .verse-frame::after  { content: '\FD3E'; bottom: -8px; left: 16px; }
 
-        /* Ornament gold tint */
         .ornament-gold {
             filter: brightness(0) saturate(100%) invert(67%) sepia(75%) saturate(380%) hue-rotate(5deg) brightness(92%) contrast(88%);
         }
 
-        /* ===== Background image mode ===== */
+        /* ===== أنماط الإطار ===== */
+        .page-wrapper[data-frame="geometric"] .outer-border {
+            border-style: double;
+            border-width: 8px;
+            border-radius: 0;
+        }
+        .page-wrapper[data-frame="geometric"] .inner-border {
+            border-width: 3px;
+            border-radius: 0;
+        }
+        .page-wrapper[data-frame="geometric"] .corner { display: none; }
+        .page-wrapper[data-frame="geometric"] .verse-frame { border-radius: 0; }
+        .page-wrapper[data-frame="geometric"] .verse-frame::before,
+        .page-wrapper[data-frame="geometric"] .verse-frame::after { display: none; }
+
+        .page-wrapper[data-frame="none"] .outer-border { display: none; }
+        .page-wrapper[data-frame="none"] .corner { display: none; }
+        .page-wrapper[data-frame="none"] .inner-border {
+            border: none;
+            background-color: transparent;
+            padding: 16mm 14mm;
+        }
+        .page-wrapper[data-frame="none"] .verse-frame {
+            border: none;
+            background: transparent;
+            padding: 18px 8px;
+        }
+        .page-wrapper[data-frame="none"] .verse-frame::before,
+        .page-wrapper[data-frame="none"] .verse-frame::after { display: none; }
+
+        /* ===== طبقة الخلفية المصوّرة ===== */
         .bg-layer {
             position: absolute;
             inset: 0;
             display: none;
-            border-radius: 0;
             overflow: hidden;
         }
         .bg-layer img {
@@ -150,77 +230,51 @@
             height: 100%;
             object-fit: cover;
         }
-        /* Dark overlay for text readability */
         .bg-layer .bg-overlay {
             position: absolute;
             inset: 0;
             background: rgba(0, 0, 0, 0.40);
         }
-        .page-wrapper.has-bg .bg-layer { display: block; }
+        .page-wrapper[data-bg^="backgrounds/"] .bg-layer { display: block; }
+        .page-wrapper[data-bg^="backgrounds/"]           { background-color: transparent; }
 
-        /* Hide the SVG geometric pattern when a photo background is used */
-        .page-wrapper.has-bg::before { display: none; }
-        .page-wrapper.has-bg { background-color: transparent; }
-
-        /* Switch borders to translucent gold/white */
-        .page-wrapper.has-bg .outer-border {
+        /* ===== الوضع الداكن ===== */
+        .page-wrapper[data-mode="dark"] .outer-border {
             border-color: rgba(212, 175, 55, 0.5);
         }
-        .page-wrapper.has-bg .inner-border {
+        .page-wrapper[data-mode="dark"] .inner-border {
             background-color: rgba(0, 0, 0, 0.25);
             border-color: rgba(212, 175, 55, 0.6);
             -webkit-backdrop-filter: blur(2px);
             backdrop-filter: blur(2px);
         }
-
-        /* Corner ornaments: gold-only on dark background */
-        .page-wrapper.has-bg .corner {
-            opacity: 0.5;
+        .page-wrapper[data-mode="dark"] .corner {
+            opacity: 0.55;
             filter: brightness(1.5) saturate(1.5);
         }
-
-        /* Text colours for dark backgrounds */
-        .page-wrapper.has-bg .verse-text   { color: #fff !important; }
-        .page-wrapper.has-bg .basmala      { color: var(--accent) !important; }
-        .page-wrapper.has-bg .surah-label  { color: var(--accent) !important; }
-        .page-wrapper.has-bg .verse-num    { color: rgba(255,255,255,0.7) !important; }
-        .page-wrapper.has-bg .student-label { color: rgba(255,255,255,0.5) !important; }
-        .page-wrapper.has-bg .student-name { color: #fff !important; }
-
-        /* Verse frame on dark background */
-        .page-wrapper.has-bg .verse-frame {
+        .page-wrapper[data-mode="dark"] .verse-text    { color: #fff !important; }
+        .page-wrapper[data-mode="dark"] .basmala       { color: var(--accent) !important; }
+        .page-wrapper[data-mode="dark"] .surah-label   { color: var(--accent) !important; }
+        .page-wrapper[data-mode="dark"] .verse-num     { color: rgba(255,255,255,0.7) !important; }
+        .page-wrapper[data-mode="dark"] .student-label { color: rgba(255,255,255,0.5) !important; }
+        .page-wrapper[data-mode="dark"] .student-name  { color: #fff !important; }
+        .page-wrapper[data-mode="dark"] .verse-frame {
             border-color: rgba(212, 175, 55, 0.4);
             background: rgba(0, 0, 0, 0.2);
         }
-        .page-wrapper.has-bg .verse-frame::before,
-        .page-wrapper.has-bg .verse-frame::after {
-            opacity: 0.4;
-        }
-
-        /* Divider lines glow slightly on dark bg */
-        .page-wrapper.has-bg .divider-line {
+        .page-wrapper[data-mode="dark"] .verse-frame::before,
+        .page-wrapper[data-mode="dark"] .verse-frame::after { opacity: 0.4; }
+        .page-wrapper[data-mode="dark"] .divider-line {
             background: linear-gradient(to right, transparent, rgba(212,175,55,0.7), transparent);
         }
-
-        /* Ornament icons brighten on dark bg */
-        .page-wrapper.has-bg .ornament-gold {
+        .page-wrapper[data-mode="dark"] .ornament-gold {
             filter: brightness(0) saturate(100%) invert(85%) sepia(60%) saturate(400%) hue-rotate(5deg) brightness(105%) contrast(90%);
         }
 
-        /* Print settings */
-        @page {
-            size: 210mm 297mm;
-            margin: 0;
-        }
-
+        /* ===== إعدادات الطباعة ===== */
+        @page { size: 210mm 297mm; margin: 0; }
         @media print {
-            html, body {
-                margin: 0;
-                padding: 0;
-                width: 210mm;
-                height: 297mm;
-                background: #fff;
-            }
+            html, body { margin: 0; padding: 0; background: #fff; }
             .no-print { display: none !important; }
             .flex-grow { padding: 0 !important; }
             .scale-container { transform: none !important; }
@@ -233,31 +287,145 @@
             }
         }
 
-        /* Screen preview scaling */
         .scale-container {
             transform-origin: top center;
             transition: transform 0.15s ease-out;
         }
 
-        /* Theme colour overrides via data-theme on .page-wrapper */
-        .page-wrapper[data-theme="blue"] { --primary: #1a5276; --primary-light: #2980b9; }
-        .page-wrapper[data-theme="purple"] { --primary: #5c3b8b; --primary-light: #7d5cb8; }
-        .page-wrapper[data-theme="teal"] { --primary: #0e6655; --primary-light: #16a085; }
+        /* ===== اللوحات اللونية ===== */
+        .page-wrapper[data-theme="green"]         { --primary: #1a6b3c; --primary-light: #2a9d5c; --accent: #d4af37; }
+        .page-wrapper[data-theme="blue"]          { --primary: #1a5276; --primary-light: #2980b9; --accent: #d4af37; }
+        .page-wrapper[data-theme="purple"]        { --primary: #5c3b8b; --primary-light: #7d5cb8; --accent: #d4af37; }
+        .page-wrapper[data-theme="teal"]          { --primary: #0e6655; --primary-light: #16a085; --accent: #d4af37; }
+        .page-wrapper[data-theme="gold"]          { --primary: #8b6914; --primary-light: #b08a1a; --accent: #d4af37; }
+        .page-wrapper[data-theme="white-gold"]    { --primary: #ffffff; --primary-light: #f0f0f0; --accent: #d4af37; }
+        .page-wrapper[data-theme="white"]         { --primary: #ffffff; --primary-light: #f0f0f0; --accent: #e8d07a; }
+        .page-wrapper[data-theme="brown"]         { --primary: #6b4423; --primary-light: #8b5e3c; --accent: #b8864d; }
+        .page-wrapper[data-theme="white-minimal"] { --primary: #ffffff; --primary-light: #e5e5e5; --accent: #9aa0a6; }
 
-        /* Re-colour SVG corners/bg per theme — overriding the embedded SVG fill isn't possible,
-           so we tint the corners with a CSS filter that maps green (%231a6b3c) to the new hue */
-        .page-wrapper[data-theme="blue"] .corner,
-        .page-wrapper[data-theme="blue"]::before {
-            filter: hue-rotate(190deg) saturate(0.85);
+        .page-wrapper[data-theme="blue"]:not([data-corner]):not([data-corner="classic"]) .corner,
+        .page-wrapper[data-theme="blue"][data-corner="classic"] .corner,
+        .page-wrapper[data-theme="blue"][data-bg="none"]::before   { filter: hue-rotate(190deg) saturate(0.85); }
+        .page-wrapper[data-theme="purple"][data-corner="classic"] .corner,
+        .page-wrapper[data-theme="purple"][data-bg="none"]::before { filter: hue-rotate(260deg) saturate(0.8); }
+        .page-wrapper[data-theme="teal"][data-corner="classic"] .corner,
+        .page-wrapper[data-theme="teal"][data-bg="none"]::before   { filter: hue-rotate(160deg) saturate(0.9); }
+
+        /* ===== قائمة القوالب الجاهزة ===== */
+        #presetSelect {
+            font-weight: 600;
         }
-        .page-wrapper[data-theme="purple"] .corner,
-        .page-wrapper[data-theme="purple"]::before {
-            filter: hue-rotate(260deg) saturate(0.8);
+
+        /* ===== قائمة اختيار السورة (combobox) ===== */
+        .surah-combobox { position: relative; }
+        .surah-list {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            max-height: 280px;
+            overflow-y: auto;
+            background: #fff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+            z-index: 30;
+            font-family: 'Cairo', sans-serif;
         }
-        .page-wrapper[data-theme="teal"] .corner,
-        .page-wrapper[data-theme="teal"]::before {
-            filter: hue-rotate(160deg) saturate(0.9);
+        .surah-list[hidden] { display: none; }
+        .surah-item {
+            display: grid;
+            grid-template-columns: 36px 1fr auto;
+            gap: 10px;
+            align-items: baseline;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f3f4f6;
         }
+        .surah-item:last-child { border-bottom: none; }
+        .surah-item:hover,
+        .surah-item.active   { background: #fef9e7; }
+        .surah-item-num {
+            font-size: 13px;
+            color: #6b7280;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+        .surah-item-ar {
+            font-weight: 700;
+            font-family: 'Amiri', serif;
+            font-size: 16px;
+            color: #1f2937;
+        }
+        .surah-item-en {
+            font-size: 12px;
+            color: #6b7280;
+            letter-spacing: 0.3px;
+        }
+        .surah-empty {
+            padding: 12px;
+            text-align: center;
+            color: #9ca3af;
+            font-size: 13px;
+        }
+
+        /* التحقق من رقم الآية */
+        .verse-input-invalid {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2;
+        }
+        .verse-input-hint {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 4px;
+            min-height: 14px;
+        }
+        .verse-input-hint.error { color: #ef4444; }
+
+        /* ===== مزالج التحكم اليدوي بحجم الخط وتباعد الأسطر ===== */
+        .tune-box {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+        .tune-box .tune-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+        }
+        .tune-box label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .tune-box .tune-value {
+            font-size: 12px;
+            color: #6b7280;
+            font-variant-numeric: tabular-nums;
+        }
+        .tune-box .tune-value.manual { color: #1a6b3c; font-weight: 700; }
+        .tune-box .tune-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tune-box input[type="range"] {
+            flex: 1;
+            accent-color: #1a6b3c;
+        }
+        .tune-box .tune-reset {
+            font-size: 11px;
+            padding: 3px 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            background: #fff;
+            color: #6b7280;
+            cursor: pointer;
+        }
+        .tune-box .tune-reset:hover { border-color: #1a6b3c; color: #1a6b3c; }
+        .tune-box .tune-reset:disabled { opacity: 0.4; cursor: not-allowed; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -265,61 +433,205 @@
     <!-- لوحة التحكم -->
     <div class="no-print bg-white shadow-md p-6 mb-8 border-b-4 border-[#1a6b3c]">
         <div class="max-w-5xl mx-auto">
-            <h1 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-3">
-                <img src="quran.png" alt="" class="w-8 h-8">
+            <h1 class="text-2xl font-bold text-gray-800 mb-5 flex items-center gap-3">
+                <img src="icons/quran.png" alt="" class="w-8 h-8">
                 مصمم الآيات القرآنية
             </h1>
 
-            <!-- نص الآية -->
+            <!-- القالب الجاهز -->
             <div class="mb-4">
-                <label class="block text-sm font-semibold text-gray-700 mb-2">نص الآية الكريمة</label>
-                <textarea id="verseText" rows="3" class="w-full p-3 border border-gray-300 rounded-lg text-xl quran-font leading-loose focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none" placeholder="اكتب الآية هنا..." oninput="updatePage()">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾</textarea>
+                <label for="presetSelect" class="block text-sm font-semibold text-gray-700 mb-2">القالب الجاهز</label>
+                <select id="presetSelect" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none" onchange="handlePresetSelect()">
+                    <option value="">— مخصَّص —</option>
+                </select>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 items-end">
+            <!-- نص الآية -->
+            <div class="mb-4">
+                <label for="verseText" class="block text-sm font-semibold text-gray-700 mb-2">
+                    نص الآية الكريمة
+                    <span class="text-xs text-gray-400 font-normal">— الصق آية بعلامات ﴿١﴾ لاستخراج الأرقام تلقائياً</span>
+                </label>
+                <textarea id="verseText" rows="3"
+                    class="w-full p-3 border border-gray-300 rounded-lg text-xl quran-font leading-loose focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none"
+                    placeholder="اكتب الآية هنا..."
+                    oninput="updatePage()"
+                    onpaste="handleVersePaste(event)">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾</textarea>
+            </div>
+
+            <!-- المحتوى + الخط -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-start mb-4">
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">اسم السورة</label>
-                    <input type="text" id="surahName" value="الفاتحة" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none" oninput="updatePage()">
+                    <label for="surahSearch" class="block text-sm font-semibold text-gray-700 mb-2">السورة</label>
+                    <div class="surah-combobox" id="surahCombobox">
+                        <input type="text" id="surahSearch"
+                            class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none"
+                            autocomplete="off"
+                            placeholder="اسم أو رقم أو Transliteration"
+                            role="combobox"
+                            aria-autocomplete="list"
+                            aria-controls="surahList"
+                            aria-expanded="false">
+                        <ul id="surahList" class="surah-list" role="listbox" hidden></ul>
+                    </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">أرقام الآيات</label>
-                    <input type="text" id="verseNumbers" value="١ - ٤" placeholder="مثال: ١ - ٤" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none" oninput="updatePage()">
+                    <label for="verseNumbers" class="block text-sm font-semibold text-gray-700 mb-2">أرقام الآيات</label>
+                    <input type="text" id="verseNumbers" value="١ - ٤" placeholder="مثال: ١ - ٤"
+                        class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none"
+                        oninput="updatePage()">
+                    <p id="verseNumbersHint" class="verse-input-hint"></p>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">اسم الطالب/ـة</label>
-                    <input type="text" id="studentName" placeholder="اسم الطالب (اختياري)" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none" oninput="updatePage()">
+                    <label for="studentName" class="block text-sm font-semibold text-gray-700 mb-2">اسم الطالب/ـة</label>
+                    <input type="text" id="studentName" placeholder="اسم الطالب (اختياري)"
+                        class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none"
+                        oninput="updatePage()">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">الخلفية</label>
+                    <label for="fontSelect" class="block text-sm font-semibold text-gray-700 mb-2">خط الآية</label>
+                    <select id="fontSelect" data-font="amiri"
+                        class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none text-lg"
+                        onchange="updatePage()">
+                        <option value="amiri">Amiri — نَسخ كلاسيكي</option>
+                        <option value="scheherazade">Scheherazade — نَسخ قرآني</option>
+                        <option value="reem-kufi">Reem Kufi — كوفي</option>
+                        <option value="aref-ruqaa">Aref Ruqaa — رُقعة</option>
+                        <option value="lateef">Lateef — لطيف</option>
+                        <option value="noto-naskh">Noto Naskh — نَسخ حديث</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- التصميم: الخلفية، اللوحة اللونية، الإطار، النسبة، زخرفة الزوايا -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 items-end mb-4">
+                <div>
+                    <label for="bgSelect" class="block text-sm font-semibold text-gray-700 mb-2">الخلفية</label>
                     <select id="bgSelect" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none" onchange="updatePage()">
-                        <option value="none">بدون خلفية (كلاسيكي)</option>
-                        <option value="backgrounds/background-1.jpg">سماء وهلال</option>
-                        <option value="backgrounds/background-2.jpg">درب التبانة</option>
-                        <option value="backgrounds/background-3.jpg">ليل وأشجار</option>
-                        <option value="backgrounds/background-4.jpg">نجوم وجبال</option>
-                        <option value="backgrounds/background-5.jpg">جبل وغابة</option>
+                        <optgroup label="بدون صورة">
+                            <option value="none">بدون خلفية (كلاسيكي)</option>
+                            <option value="parchment">ورق قديم</option>
+                            <option value="cream">كريمي</option>
+                            <option value="dark-navy">كحلي داكن</option>
+                            <option value="dark-solid">أسود صافي</option>
+                        </optgroup>
+                        <optgroup label="صور ليلية">
+                            <option value="backgrounds/background-1.jpg">سماء وهلال</option>
+                            <option value="backgrounds/background-2.jpg">درب التبانة</option>
+                            <option value="backgrounds/background-3.jpg">ليل وأشجار</option>
+                            <option value="backgrounds/background-4.jpg">نجوم وجبال</option>
+                            <option value="backgrounds/background-5.jpg">جبل وغابة</option>
+                        </optgroup>
                     </select>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">اللون</label>
+                    <label for="colorTheme" class="block text-sm font-semibold text-gray-700 mb-2">اللوحة اللونية</label>
                     <select id="colorTheme" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none" onchange="updatePage()">
                         <option value="green">أخضر (كلاسيكي)</option>
                         <option value="blue">أزرق</option>
                         <option value="purple">بنفسجي</option>
                         <option value="teal">أخضر مائي</option>
+                        <option value="gold">ذهبي</option>
+                        <option value="white-gold">أبيض وذهبي</option>
+                        <option value="white">أبيض دافئ</option>
+                        <option value="brown">بُنّي</option>
+                        <option value="white-minimal">أبيض مينيمال</option>
                     </select>
                 </div>
 
                 <div>
-                    <button onclick="window.print()" class="w-full bg-[#1a6b3c] hover:bg-[#145530] text-white font-bold py-2 px-4 rounded transition duration-300 flex justify-center items-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                        طباعة
-                    </button>
+                    <label for="frameSelect" class="block text-sm font-semibold text-gray-700 mb-2">الإطار</label>
+                    <select id="frameSelect" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none" onchange="updatePage()">
+                        <option value="ornamental">زخرفي (افتراضي)</option>
+                        <option value="geometric">هندسي</option>
+                        <option value="none">بدون إطار</option>
+                    </select>
                 </div>
+
+                <div>
+                    <label for="ratioSelect" class="block text-sm font-semibold text-gray-700 mb-2">نسبة اللوحة</label>
+                    <select id="ratioSelect" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none" onchange="updatePage()">
+                        <option value="portrait">طولي (A4)</option>
+                        <option value="landscape">عرضي (A4)</option>
+                        <option value="square">مربّع (1:1)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="cornerSelect" class="block text-sm font-semibold text-gray-700 mb-2">زخرفة الزوايا</label>
+                    <select id="cornerSelect" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none" onchange="updatePage()">
+                        <option value="classic">كلاسيكي (افتراضي)</option>
+                        <option value="ornament">زخرفة</option>
+                        <option value="colored-star">نجمة ملوّنة</option>
+                        <option value="outline-star">نجمة مفرغة</option>
+                        <option value="rosette">وردة هندسية</option>
+                        <option value="gold-star">نجمة ذهبية</option>
+                        <option value="islamic-star">نجمة إسلامية</option>
+                        <option value="bismillah">بسملة</option>
+                        <option value="rub-el-hizb">ربع الحزب</option>
+                        <option value="mihrab">محراب</option>
+                        <option value="none">بدون</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ضبط دقيق للطباعة: حجم الخط وتباعد الأسطر -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div class="tune-box">
+                    <div class="tune-head">
+                        <label for="fontSizeSlider">حجم خط الآية</label>
+                        <span id="fontSizeLabel" class="tune-value">تلقائي</span>
+                    </div>
+                    <div class="tune-row">
+                        <input type="range" id="fontSizeSlider" min="14" max="72" step="1" value="40"
+                               oninput="handleManualFontSize()" title="اسحب للتحكّم اليدوي">
+                        <button type="button" class="tune-reset" id="fontSizeReset" onclick="resetFontSize()" disabled>تلقائي</button>
+                    </div>
+                </div>
+
+                <div class="tune-box">
+                    <div class="tune-head">
+                        <label for="lineHeightSlider">التباعد بين الأسطر</label>
+                        <span id="lineHeightLabel" class="tune-value">تلقائي</span>
+                    </div>
+                    <div class="tune-row">
+                        <input type="range" id="lineHeightSlider" min="1.3" max="3.2" step="0.05" value="2.2"
+                               oninput="handleManualLineHeight()" title="اسحب للتحكّم اليدوي">
+                        <button type="button" class="tune-reset" id="lineHeightReset" onclick="resetLineHeight()" disabled>تلقائي</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- صف أزرار الإجراءات -->
+            <div class="mt-5 pt-4 border-t border-gray-200 flex flex-wrap gap-3 items-center">
+                <button type="button" onclick="window.print()" class="bg-[#1a6b3c] hover:bg-[#145530] text-white font-bold py-2 px-4 rounded transition duration-300 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    طباعة
+                </button>
+
+                <button type="button" id="btnWeb" onclick="exportPNG({ width: 1080, transparent: false, variant: 'web' })" class="bg-[#2a9d5c] hover:bg-[#1a6b3c] text-white font-bold py-2 px-4 rounded transition duration-300 flex items-center gap-2 disabled:opacity-60 disabled:cursor-wait">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    تصدير PNG — ويب (١٠٨٠px)
+                </button>
+
+                <button type="button" id="btnPrint" onclick="exportPNG({ width: 3000, transparent: false, variant: 'print' })" class="bg-[#14532d] hover:bg-[#0f3d21] text-white font-bold py-2 px-4 rounded transition duration-300 flex items-center gap-2 disabled:opacity-60 disabled:cursor-wait">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    تصدير PNG — طباعة (٣٠٠٠px)
+                </button>
+
+                <button type="button" id="btnTransparent" onclick="exportPNG({ width: 1080, transparent: true, variant: 'transparent' })" class="bg-[#d4af37] hover:bg-[#aa8c2c] text-gray-900 font-bold py-2 px-4 rounded transition duration-300 flex items-center gap-2 disabled:opacity-60 disabled:cursor-wait">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                    خلفية شفافة (PNG)
+                </button>
+
+                <span id="exportStatus" class="text-sm text-gray-500 hidden">
+                    <svg class="inline w-4 h-4 animate-spin mr-1" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                    جاري التصدير...
+                </span>
             </div>
         </div>
     </div>
@@ -327,8 +639,7 @@
     <!-- منطقة العرض -->
     <div class="flex-grow flex justify-center pb-10 overflow-x-hidden">
         <div class="scale-container">
-            <div id="pageDisplay" class="page-wrapper" data-theme="green">
-                <!-- طبقة صورة الخلفية + الفلتر -->
+            <div id="pageDisplay" class="page-wrapper" data-theme="green" data-bg="none" data-ratio="portrait" data-frame="ornamental" data-corner="classic" data-mode="light">
                 <div class="bg-layer">
                     <img id="bgImage" src="" alt="">
                     <div class="bg-overlay"></div>
@@ -343,38 +654,32 @@
 
                 <div class="inner-border">
 
-                    <!-- الزخرفة العلوية -->
-                    <img src="ornament.png" alt="" class="w-12 h-12 ornament-gold opacity-40 mb-2">
+                    <img src="icons/ornament.png" alt="" class="w-12 h-12 ornament-gold opacity-40 mb-2">
 
-                    <!-- البسملة -->
                     <div class="basmala quran-font text-3xl mb-3" style="color: var(--primary);">
                         ﷽
                     </div>
 
-                    <!-- فاصل زخرفي -->
                     <div class="divider mb-6">
                         <div class="divider-line"></div>
-                        <img src="colored pattern.png" alt="" class="divider-icon">
+                        <img src="icons/colored pattern.png" alt="" class="divider-icon">
                         <div class="divider-line"></div>
                     </div>
 
-                    <!-- إطار الآية -->
                     <div class="verse-frame flex-grow flex items-center justify-center w-full mb-6">
-                        <p id="displayVerse" class="verse-text quran-font text-3xl leading-[2.2] text-center text-gray-800 px-4">
+                        <p id="displayVerse" class="verse-text text-center text-gray-800 px-4">
                             بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾
                         </p>
                     </div>
 
-                    <!-- فاصل زخرفي -->
                     <div class="divider mb-4">
                         <div class="divider-line"></div>
-                        <img src="pattern.png" alt="" class="divider-icon opacity-60">
+                        <img src="icons/pattern.png" alt="" class="divider-icon opacity-60">
                         <div class="divider-line"></div>
                     </div>
 
-                    <!-- اسم السورة ورقم الآية -->
                     <div class="flex items-center gap-3 mb-4">
-                        <img src="quran.png" alt="" class="w-10 h-10">
+                        <img src="icons/quran.png" alt="" class="w-10 h-10">
                         <div class="text-center">
                             <p id="displaySurah" class="surah-label title-font text-2xl" style="color: var(--primary);">
                                 سورة الفاتحة
@@ -383,18 +688,16 @@
                                 الآيات: ١ - ٤
                             </p>
                         </div>
-                        <img src="quran.png" alt="" class="w-10 h-10" style="transform: scaleX(-1);">
+                        <img src="icons/quran.png" alt="" class="w-10 h-10" style="transform: scaleX(-1);">
                     </div>
 
-                    <!-- اسم الطالب (يظهر فقط إذا تم إدخاله) -->
                     <div id="studentBlock" class="mt-auto pt-4 text-center hidden">
                         <p class="student-label text-sm text-gray-400 mb-1">حفظ وتلاوة الطالب/ـة</p>
                         <p id="displayStudent" class="student-name title-font text-xl" style="color: var(--primary);"></p>
                     </div>
 
-                    <!-- الزخرفة السفلية -->
                     <div class="mt-auto pt-3">
-                        <img src="ornament.png" alt="" class="w-10 h-10 ornament-gold opacity-30 mx-auto">
+                        <img src="icons/ornament.png" alt="" class="w-10 h-10 ornament-gold opacity-30 mx-auto">
                     </div>
 
                 </div>
@@ -403,47 +706,637 @@
     </div>
 
     <script>
+        // ===== خطوط الآية + ارتفاع السطر المُعاير =====
+        const FONT_STACK = {
+            'amiri':        { family: "'Amiri', serif",              leading: 2.20 },
+            'scheherazade': { family: "'Scheherazade New', serif",   leading: 2.45 },
+            'reem-kufi':    { family: "'Reem Kufi', sans-serif",     leading: 1.70 },
+            'aref-ruqaa':   { family: "'Aref Ruqaa', serif",         leading: 2.00 },
+            'lateef':       { family: "'Lateef', serif",             leading: 2.15 },
+            'noto-naskh':   { family: "'Noto Naskh Arabic', serif",  leading: 2.10 }
+        };
+
+        // ===== قاعدة بيانات السور (114 سورة — عدّ حفص) =====
+        const SURAHS = [
+            {num:1,ar:'الفاتحة',en:'Al-Fatiha',ayahs:7},
+            {num:2,ar:'البقرة',en:'Al-Baqarah',ayahs:286},
+            {num:3,ar:'آل عمران',en:'Aal-Imran',ayahs:200},
+            {num:4,ar:'النساء',en:'An-Nisa',ayahs:176},
+            {num:5,ar:'المائدة',en:'Al-Maidah',ayahs:120},
+            {num:6,ar:'الأنعام',en:'Al-Anam',ayahs:165},
+            {num:7,ar:'الأعراف',en:'Al-Araf',ayahs:206},
+            {num:8,ar:'الأنفال',en:'Al-Anfal',ayahs:75},
+            {num:9,ar:'التوبة',en:'At-Tawbah',ayahs:129},
+            {num:10,ar:'يونس',en:'Yunus',ayahs:109},
+            {num:11,ar:'هود',en:'Hud',ayahs:123},
+            {num:12,ar:'يوسف',en:'Yusuf',ayahs:111},
+            {num:13,ar:'الرعد',en:'Ar-Rad',ayahs:43},
+            {num:14,ar:'إبراهيم',en:'Ibrahim',ayahs:52},
+            {num:15,ar:'الحجر',en:'Al-Hijr',ayahs:99},
+            {num:16,ar:'النحل',en:'An-Nahl',ayahs:128},
+            {num:17,ar:'الإسراء',en:'Al-Isra',ayahs:111},
+            {num:18,ar:'الكهف',en:'Al-Kahf',ayahs:110},
+            {num:19,ar:'مريم',en:'Maryam',ayahs:98},
+            {num:20,ar:'طه',en:'Taha',ayahs:135},
+            {num:21,ar:'الأنبياء',en:'Al-Anbiya',ayahs:112},
+            {num:22,ar:'الحج',en:'Al-Hajj',ayahs:78},
+            {num:23,ar:'المؤمنون',en:'Al-Muminun',ayahs:118},
+            {num:24,ar:'النور',en:'An-Nur',ayahs:64},
+            {num:25,ar:'الفرقان',en:'Al-Furqan',ayahs:77},
+            {num:26,ar:'الشعراء',en:'Ash-Shuara',ayahs:227},
+            {num:27,ar:'النمل',en:'An-Naml',ayahs:93},
+            {num:28,ar:'القصص',en:'Al-Qasas',ayahs:88},
+            {num:29,ar:'العنكبوت',en:'Al-Ankabut',ayahs:69},
+            {num:30,ar:'الروم',en:'Ar-Rum',ayahs:60},
+            {num:31,ar:'لقمان',en:'Luqman',ayahs:34},
+            {num:32,ar:'السجدة',en:'As-Sajdah',ayahs:30},
+            {num:33,ar:'الأحزاب',en:'Al-Ahzab',ayahs:73},
+            {num:34,ar:'سبأ',en:'Saba',ayahs:54},
+            {num:35,ar:'فاطر',en:'Fatir',ayahs:45},
+            {num:36,ar:'يس',en:'Ya-Sin',ayahs:83},
+            {num:37,ar:'الصافات',en:'As-Saffat',ayahs:182},
+            {num:38,ar:'ص',en:'Sad',ayahs:88},
+            {num:39,ar:'الزمر',en:'Az-Zumar',ayahs:75},
+            {num:40,ar:'غافر',en:'Ghafir',ayahs:85},
+            {num:41,ar:'فصلت',en:'Fussilat',ayahs:54},
+            {num:42,ar:'الشورى',en:'Ash-Shura',ayahs:53},
+            {num:43,ar:'الزخرف',en:'Az-Zukhruf',ayahs:89},
+            {num:44,ar:'الدخان',en:'Ad-Dukhan',ayahs:59},
+            {num:45,ar:'الجاثية',en:'Al-Jathiyah',ayahs:37},
+            {num:46,ar:'الأحقاف',en:'Al-Ahqaf',ayahs:35},
+            {num:47,ar:'محمد',en:'Muhammad',ayahs:38},
+            {num:48,ar:'الفتح',en:'Al-Fath',ayahs:29},
+            {num:49,ar:'الحجرات',en:'Al-Hujurat',ayahs:18},
+            {num:50,ar:'ق',en:'Qaf',ayahs:45},
+            {num:51,ar:'الذاريات',en:'Adh-Dhariyat',ayahs:60},
+            {num:52,ar:'الطور',en:'At-Tur',ayahs:49},
+            {num:53,ar:'النجم',en:'An-Najm',ayahs:62},
+            {num:54,ar:'القمر',en:'Al-Qamar',ayahs:55},
+            {num:55,ar:'الرحمن',en:'Ar-Rahman',ayahs:78},
+            {num:56,ar:'الواقعة',en:'Al-Waqiah',ayahs:96},
+            {num:57,ar:'الحديد',en:'Al-Hadid',ayahs:29},
+            {num:58,ar:'المجادلة',en:'Al-Mujadilah',ayahs:22},
+            {num:59,ar:'الحشر',en:'Al-Hashr',ayahs:24},
+            {num:60,ar:'الممتحنة',en:'Al-Mumtahanah',ayahs:13},
+            {num:61,ar:'الصف',en:'As-Saff',ayahs:14},
+            {num:62,ar:'الجمعة',en:'Al-Jumuah',ayahs:11},
+            {num:63,ar:'المنافقون',en:'Al-Munafiqun',ayahs:11},
+            {num:64,ar:'التغابن',en:'At-Taghabun',ayahs:18},
+            {num:65,ar:'الطلاق',en:'At-Talaq',ayahs:12},
+            {num:66,ar:'التحريم',en:'At-Tahrim',ayahs:12},
+            {num:67,ar:'الملك',en:'Al-Mulk',ayahs:30},
+            {num:68,ar:'القلم',en:'Al-Qalam',ayahs:52},
+            {num:69,ar:'الحاقة',en:'Al-Haqqah',ayahs:52},
+            {num:70,ar:'المعارج',en:'Al-Maarij',ayahs:44},
+            {num:71,ar:'نوح',en:'Nuh',ayahs:28},
+            {num:72,ar:'الجن',en:'Al-Jinn',ayahs:28},
+            {num:73,ar:'المزمل',en:'Al-Muzzammil',ayahs:20},
+            {num:74,ar:'المدثر',en:'Al-Muddaththir',ayahs:56},
+            {num:75,ar:'القيامة',en:'Al-Qiyamah',ayahs:40},
+            {num:76,ar:'الإنسان',en:'Al-Insan',ayahs:31},
+            {num:77,ar:'المرسلات',en:'Al-Mursalat',ayahs:50},
+            {num:78,ar:'النبأ',en:'An-Naba',ayahs:40},
+            {num:79,ar:'النازعات',en:'An-Naziat',ayahs:46},
+            {num:80,ar:'عبس',en:'Abasa',ayahs:42},
+            {num:81,ar:'التكوير',en:'At-Takwir',ayahs:29},
+            {num:82,ar:'الانفطار',en:'Al-Infitar',ayahs:19},
+            {num:83,ar:'المطففين',en:'Al-Mutaffifin',ayahs:36},
+            {num:84,ar:'الانشقاق',en:'Al-Inshiqaq',ayahs:25},
+            {num:85,ar:'البروج',en:'Al-Buruj',ayahs:22},
+            {num:86,ar:'الطارق',en:'At-Tariq',ayahs:17},
+            {num:87,ar:'الأعلى',en:'Al-Ala',ayahs:19},
+            {num:88,ar:'الغاشية',en:'Al-Ghashiyah',ayahs:26},
+            {num:89,ar:'الفجر',en:'Al-Fajr',ayahs:30},
+            {num:90,ar:'البلد',en:'Al-Balad',ayahs:20},
+            {num:91,ar:'الشمس',en:'Ash-Shams',ayahs:15},
+            {num:92,ar:'الليل',en:'Al-Layl',ayahs:21},
+            {num:93,ar:'الضحى',en:'Ad-Duha',ayahs:11},
+            {num:94,ar:'الشرح',en:'Ash-Sharh',ayahs:8},
+            {num:95,ar:'التين',en:'At-Tin',ayahs:8},
+            {num:96,ar:'العلق',en:'Al-Alaq',ayahs:19},
+            {num:97,ar:'القدر',en:'Al-Qadr',ayahs:5},
+            {num:98,ar:'البينة',en:'Al-Bayyinah',ayahs:8},
+            {num:99,ar:'الزلزلة',en:'Az-Zalzalah',ayahs:8},
+            {num:100,ar:'العاديات',en:'Al-Adiyat',ayahs:11},
+            {num:101,ar:'القارعة',en:'Al-Qariah',ayahs:11},
+            {num:102,ar:'التكاثر',en:'At-Takathur',ayahs:8},
+            {num:103,ar:'العصر',en:'Al-Asr',ayahs:3},
+            {num:104,ar:'الهمزة',en:'Al-Humazah',ayahs:9},
+            {num:105,ar:'الفيل',en:'Al-Fil',ayahs:5},
+            {num:106,ar:'قريش',en:'Quraysh',ayahs:4},
+            {num:107,ar:'الماعون',en:'Al-Maun',ayahs:7},
+            {num:108,ar:'الكوثر',en:'Al-Kawthar',ayahs:3},
+            {num:109,ar:'الكافرون',en:'Al-Kafirun',ayahs:6},
+            {num:110,ar:'النصر',en:'An-Nasr',ayahs:3},
+            {num:111,ar:'المسد',en:'Al-Masad',ayahs:5},
+            {num:112,ar:'الإخلاص',en:'Al-Ikhlas',ayahs:4},
+            {num:113,ar:'الفلق',en:'Al-Falaq',ayahs:5},
+            {num:114,ar:'الناس',en:'An-Nas',ayahs:6}
+        ];
+
+        let currentSurahNum = 1;
+
+        // ===== القوالب الجاهزة =====
+        const PRESETS = [
+            { id:'heritage',       nameAr:'المخطوط التراثي', nameEn:'Heritage Manuscript', font:'amiri',        bg:'parchment',                       theme:'gold',          frame:'ornamental', ratio:'portrait',  corner:'classic' },
+            { id:'mosque-panel',   nameAr:'لوحة المسجد',     nameEn:'Mosque Panel',        font:'scheherazade', bg:'dark-navy',                       theme:'white-gold',    frame:'geometric',  ratio:'landscape', corner:'islamic-star' },
+            { id:'minimal-gold',   nameAr:'ذهب مينيمال',     nameEn:'Minimal Gold',        font:'lateef',       bg:'none',                            theme:'gold',          frame:'none',       ratio:'square',    corner:'none' },
+            { id:'night-mihrab',   nameAr:'محراب الليل',     nameEn:'Night Mihrab',        font:'amiri',        bg:'backgrounds/background-1.jpg',    theme:'white',         frame:'ornamental', ratio:'portrait',  corner:'classic' },
+            { id:'ottoman-tughra', nameAr:'طغراء عثمانية',   nameEn:'Ottoman Tughra',      font:'aref-ruqaa',   bg:'cream',                           theme:'brown',         frame:'ornamental', ratio:'portrait',  corner:'rub-el-hizb' },
+            { id:'modern-card',    nameAr:'بطاقة حديثة',     nameEn:'Modern Card',         font:'noto-naskh',   bg:'dark-solid',                      theme:'white-minimal', frame:'none',       ratio:'square',    corner:'none' }
+        ];
+
+        // ===== تحويل الأرقام =====
+        const AR_DIGITS    = { '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9' };
+        const EN_TO_AR     = { '0':'٠','1':'١','2':'٢','3':'٣','4':'٤','5':'٥','6':'٦','7':'٧','8':'٨','9':'٩' };
+        function arDigitsToEn(s) { return (s || '').replace(/[٠-٩]/g, d => AR_DIGITS[d]); }
+        function enDigitsToAr(n) { return String(n).replace(/\d/g, d => EN_TO_AR[d]); }
+
+        // ===== قائمة القوالب (select) =====
+        function renderPresetSelect() {
+            const sel = document.getElementById('presetSelect');
+            sel.innerHTML = '<option value="">— مخصَّص —</option>' + PRESETS.map(p => `
+                <option value="${p.id}">${p.nameAr} — ${p.nameEn}</option>
+            `).join('');
+        }
+
+        function handlePresetSelect() {
+            const id = document.getElementById('presetSelect').value;
+            if (!id) return; // «مخصَّص» = لا تغيير
+            applyPreset(id);
+        }
+
+        function applyPreset(id) {
+            const preset = PRESETS.find(p => p.id === id);
+            if (!preset) return;
+            document.getElementById('fontSelect').value   = preset.font;
+            document.getElementById('bgSelect').value     = preset.bg;
+            document.getElementById('colorTheme').value   = preset.theme;
+            document.getElementById('frameSelect').value  = preset.frame;
+            document.getElementById('ratioSelect').value  = preset.ratio;
+            document.getElementById('cornerSelect').value = preset.corner || 'classic';
+
+            // إعادة ضبط التحكم اليدوي ليظهر القالب بنقائه
+            manualFontSize = null;
+            manualLineHeight = null;
+            updateFontSizeUI();
+            updateLineHeightUI();
+
+            updatePage();
+        }
+
+        function findMatchingPreset() {
+            const curr = {
+                font:   document.getElementById('fontSelect').value,
+                bg:     document.getElementById('bgSelect').value,
+                theme:  document.getElementById('colorTheme').value,
+                frame:  document.getElementById('frameSelect').value,
+                ratio:  document.getElementById('ratioSelect').value,
+                corner: document.getElementById('cornerSelect').value
+            };
+            return PRESETS.find(p =>
+                p.font   === curr.font  &&
+                p.bg     === curr.bg    &&
+                p.theme  === curr.theme &&
+                p.frame  === curr.frame &&
+                p.ratio  === curr.ratio &&
+                (p.corner || 'classic') === curr.corner
+            );
+        }
+
+        // يُبقي قائمة القوالب متزامنة مع الإعدادات الحالية
+        function syncPresetSelect() {
+            const match = findMatchingPreset();
+            document.getElementById('presetSelect').value = match ? match.id : '';
+        }
+
+        // ===== تحديث حجم صفحة الطباعة حسب النسبة =====
+        function updatePrintPageSize(ratio) {
+            const sizes = {
+                'portrait':  { w: '210mm', h: '297mm' },
+                'landscape': { w: '297mm', h: '210mm' },
+                'square':    { w: '210mm', h: '210mm' }
+            };
+            const { w, h } = sizes[ratio] || sizes.portrait;
+            let style = document.getElementById('dynamicPrintSize');
+            if (!style) {
+                style = document.createElement('style');
+                style.id = 'dynamicPrintSize';
+                document.head.appendChild(style);
+            }
+            style.textContent = `
+                @page { size: ${w} ${h}; margin: 0; }
+                @media print {
+                    html, body { width: ${w}; height: ${h}; }
+                }
+            `;
+        }
+
+        // ===================================================================
+        // قائمة السور (Combobox) + التحقق من أرقام الآيات + لصق العلامات
+        // ===================================================================
+        function filterSurahs(query) {
+            const q = (query || '').trim();
+            if (!q) return SURAHS;
+            const qLower  = q.toLowerCase();
+            const qDigits = arDigitsToEn(q);
+            return SURAHS.filter(s => {
+                if (s.ar.includes(q))                    return true;
+                if (s.en.toLowerCase().includes(qLower)) return true;
+                if (String(s.num).includes(qDigits))     return true;
+                return false;
+            });
+        }
+
+        function renderSurahList(query) {
+            const list = document.getElementById('surahList');
+            const results = filterSurahs(query);
+            if (results.length === 0) {
+                list.innerHTML = '<li class="surah-empty">لا توجد نتائج</li>';
+                return;
+            }
+            list.innerHTML = results.map(s => `
+                <li class="surah-item${s.num === currentSurahNum ? ' active' : ''}"
+                    role="option"
+                    data-num="${s.num}"
+                    onmousedown="event.preventDefault(); selectSurah(${s.num});">
+                    <span class="surah-item-num">${enDigitsToAr(s.num)}</span>
+                    <span class="surah-item-ar">${s.ar}</span>
+                    <span class="surah-item-en">${s.en}</span>
+                </li>
+            `).join('');
+        }
+
+        function openSurahList() {
+            const list  = document.getElementById('surahList');
+            const input = document.getElementById('surahSearch');
+            list.hidden = false;
+            input.setAttribute('aria-expanded', 'true');
+            renderSurahList(input.value);
+            input.select();
+        }
+
+        function closeSurahList() {
+            const list  = document.getElementById('surahList');
+            const input = document.getElementById('surahSearch');
+            list.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+            const s = SURAHS.find(x => x.num === currentSurahNum);
+            if (s) input.value = `${enDigitsToAr(s.num)} — ${s.ar} — ${s.en}`;
+        }
+
+        function handleSurahSearchInput() {
+            const input = document.getElementById('surahSearch');
+            const list  = document.getElementById('surahList');
+            list.hidden = false;
+            input.setAttribute('aria-expanded', 'true');
+            renderSurahList(input.value);
+        }
+
+        function selectSurah(num) {
+            const s = SURAHS.find(x => x.num === num);
+            if (!s) return;
+            currentSurahNum = num;
+            document.getElementById('surahSearch').value = `${enDigitsToAr(s.num)} — ${s.ar} — ${s.en}`;
+            document.getElementById('surahList').hidden = true;
+            document.getElementById('surahSearch').setAttribute('aria-expanded', 'false');
+            updatePage();
+        }
+
+        document.addEventListener('mousedown', (e) => {
+            const cbx = document.getElementById('surahCombobox');
+            if (cbx && !cbx.contains(e.target)) closeSurahList();
+        });
+
+        function validateVerseNumbers() {
+            const input = document.getElementById('verseNumbers');
+            const hint  = document.getElementById('verseNumbersHint');
+            const s     = SURAHS.find(x => x.num === currentSurahNum);
+            const max   = s ? s.ayahs : 0;
+
+            hint.classList.remove('error');
+            hint.textContent = s ? `الحد الأقصى: ${enDigitsToAr(max)} آية` : '';
+            input.classList.remove('verse-input-invalid');
+
+            const raw  = input.value.trim();
+            if (!raw) return true;
+
+            const nums = arDigitsToEn(raw).match(/\d+/g) || [];
+            const outOfRange = nums.map(Number).find(n => n < 1 || n > max);
+
+            if (outOfRange !== undefined) {
+                input.classList.add('verse-input-invalid');
+                hint.classList.add('error');
+                hint.textContent = `رقم خارج نطاق السورة (${enDigitsToAr(max)} آية كحد أقصى)`;
+                return false;
+            }
+            return true;
+        }
+
+        // Paste-to-detect لعلامات الآيات
+        const AYAH_MARKER_RE = /[\uFD3E\uFD3F]\s*([\d\u0660-\u0669]+)\s*[\uFD3E\uFD3F]/g;
+
+        function extractAyahMarkers(text) {
+            const numbers = [];
+            const cleaned = (text || '').replace(AYAH_MARKER_RE, (_, digits) => {
+                numbers.push(parseInt(arDigitsToEn(digits), 10));
+                return ' ';
+            }).replace(/\s+/g, ' ').trim();
+            return { cleaned, numbers };
+        }
+
+        function buildVerseRangeString(nums) {
+            if (!nums.length) return '';
+            if (nums.length === 1) return enDigitsToAr(nums[0]);
+            const sorted = [...nums].sort((a, b) => a - b);
+            const isConsecutive = sorted.every((n, i) => i === 0 || n === sorted[i - 1] + 1);
+            if (isConsecutive) return `${enDigitsToAr(sorted[0])} - ${enDigitsToAr(sorted[sorted.length - 1])}`;
+            return sorted.map(enDigitsToAr).join('، ');
+        }
+
+        function handleVersePaste(e) {
+            setTimeout(() => {
+                const ta = e.target;
+                const result = extractAyahMarkers(ta.value);
+                if (result.numbers.length > 0) {
+                    ta.value = result.cleaned;
+                    document.getElementById('verseNumbers').value = buildVerseRangeString(result.numbers);
+                }
+                updatePage();
+            }, 0);
+        }
+
+        // ===================================================================
+        // محرّك التكيّف الذكي + تحكّم يدوي بحجم الخط وتباعد الأسطر
+        // ===================================================================
+        // manualFontSize / manualLineHeight = null يعني «تلقائي»
+        let manualFontSize = null;
+        let manualLineHeight = null;
+
+        const VERSE_MIN_PX = 14;
+        const VERSE_MAX_PX = 72;
+        let fitRAF = null;
+        let lastAutoFontSize = null;  // آخر حجم حسبه البحث الثنائي — نعرضه للمستخدم
+
+        function fitVerseToFrame() {
+            const page  = document.getElementById('pageDisplay');
+            const frame = page && page.querySelector('.verse-frame');
+            const verse = document.getElementById('displayVerse');
+            if (!page || !frame || !verse) return;
+
+            verse.classList.remove('text-xs','text-sm','text-base','text-lg','text-xl','text-2xl','text-3xl','text-4xl','text-5xl');
+
+            // وضع يدوي: نطبّق قيمة المستخدم مباشرة بدون بحث
+            if (manualFontSize !== null) {
+                verse.style.fontSize = manualFontSize + 'px';
+                return;
+            }
+
+            const cs       = getComputedStyle(frame);
+            const padTop   = parseFloat(cs.paddingTop)    || 0;
+            const padBot   = parseFloat(cs.paddingBottom) || 0;
+            const padLeft  = parseFloat(cs.paddingLeft)   || 0;
+            const padRight = parseFloat(cs.paddingRight)  || 0;
+
+            const availH = frame.clientHeight - padTop  - padBot;
+            const availW = frame.clientWidth  - padLeft - padRight;
+            if (availH <= 0 || availW <= 0) return;
+
+            let lo = VERSE_MIN_PX, hi = VERSE_MAX_PX;
+            for (let i = 0; i < 14; i++) {
+                const mid = (lo + hi) / 2;
+                verse.style.fontSize = mid + 'px';
+                const fits = verse.scrollHeight <= availH && verse.scrollWidth <= availW;
+                if (fits) lo = mid; else hi = mid;
+            }
+            const finalSize = Math.floor(lo);
+            verse.style.fontSize = finalSize + 'px';
+            lastAutoFontSize = finalSize;
+            updateFontSizeUI();
+        }
+
+        function scheduleFit() {
+            if (fitRAF) cancelAnimationFrame(fitRAF);
+            fitRAF = requestAnimationFrame(() => {
+                fitRAF = null;
+                fitVerseToFrame();
+            });
+        }
+
+        function handleManualFontSize() {
+            const val = parseInt(document.getElementById('fontSizeSlider').value, 10);
+            manualFontSize = val;
+            updateFontSizeUI();
+            document.getElementById('displayVerse').style.fontSize = val + 'px';
+        }
+
+        function resetFontSize() {
+            manualFontSize = null;
+            updateFontSizeUI();
+            scheduleFit();
+        }
+
+        function updateFontSizeUI() {
+            const label  = document.getElementById('fontSizeLabel');
+            const btn    = document.getElementById('fontSizeReset');
+            const slider = document.getElementById('fontSizeSlider');
+            if (manualFontSize !== null) {
+                label.textContent = `يدوي — ${manualFontSize}px`;
+                label.classList.add('manual');
+                btn.disabled = false;
+                slider.value = manualFontSize;
+            } else {
+                const shown = lastAutoFontSize !== null ? ` (${lastAutoFontSize}px)` : '';
+                label.textContent = `تلقائي${shown}`;
+                label.classList.remove('manual');
+                btn.disabled = true;
+                if (lastAutoFontSize !== null) slider.value = lastAutoFontSize;
+            }
+        }
+
+        function handleManualLineHeight() {
+            const val = parseFloat(document.getElementById('lineHeightSlider').value);
+            manualLineHeight = val;
+            updateLineHeightUI();
+            document.getElementById('pageDisplay').style.setProperty('--verse-leading', val);
+            scheduleFit();  // تغيير الارتفاع قد يؤثّر على حجم الخط التلقائي
+        }
+
+        function resetLineHeight() {
+            manualLineHeight = null;
+            updateLineHeightUI();
+            updatePage();  // يُعيد ارتفاع السطر إلى قيمة الخط الافتراضية
+        }
+
+        function updateLineHeightUI() {
+            const label  = document.getElementById('lineHeightLabel');
+            const btn    = document.getElementById('lineHeightReset');
+            const slider = document.getElementById('lineHeightSlider');
+            const fontKey = document.getElementById('fontSelect').value;
+            const autoLeading = (FONT_STACK[fontKey] || FONT_STACK['amiri']).leading;
+            if (manualLineHeight !== null) {
+                label.textContent = `يدوي — ${manualLineHeight.toFixed(2)}`;
+                label.classList.add('manual');
+                btn.disabled = false;
+                slider.value = manualLineHeight;
+            } else {
+                label.textContent = `تلقائي (${autoLeading.toFixed(2)})`;
+                label.classList.remove('manual');
+                btn.disabled = true;
+                slider.value = autoLeading;
+            }
+        }
+
+        // ===== توليد اسم الملف للتصدير =====
+        function slugifyArabic(s) {
+            return (s || '')
+                .replace(/[^\p{L}\p{N}]+/gu, '-')
+                .replace(/^-+|-+$/g, '')
+                .slice(0, 40) || 'verse';
+        }
+
+        function generateFilename(suffix = '') {
+            const s = SURAHS.find(x => x.num === currentSurahNum) || SURAHS[0];
+            const surahEn = s.en || slugifyArabic(s.ar);
+            const versePart = arDigitsToEn(document.getElementById('verseNumbers').value || '')
+                .replace(/\s+/g, '')
+                .replace(/[^\d,\-]/g, '');
+            const base = versePart ? `${surahEn}_${versePart}` : surahEn;
+            return `${base}${suffix}.png`;
+        }
+
+        // ===== التصدير إلى PNG =====
+        function setExportBusy(busy) {
+            ['btnWeb','btnPrint','btnTransparent'].forEach(id => {
+                document.getElementById(id).disabled = busy;
+            });
+            document.getElementById('exportStatus').classList.toggle('hidden', !busy);
+        }
+
+        async function exportPNG({ width, transparent, variant }) {
+            if (typeof html2canvas !== 'function') {
+                alert('مكتبة التصدير لم تحمّل بعد، حاول مرة أخرى.');
+                return;
+            }
+
+            const page = document.getElementById('pageDisplay');
+            const wrap = document.querySelector('.scale-container');
+
+            const origTransform    = wrap.style.transform;
+            const origMarginBottom = page.style.marginBottom;
+            wrap.style.transform = 'none';
+            page.style.marginBottom = '0px';
+
+            await new Promise(r => requestAnimationFrame(r));
+
+            const naturalWidth = page.offsetWidth;
+            if (!naturalWidth) {
+                alert('تعذّر قياس حجم الصفحة.');
+                wrap.style.transform = origTransform;
+                page.style.marginBottom = origMarginBottom;
+                return;
+            }
+
+            setExportBusy(true);
+            try {
+                const canvas = await html2canvas(page, {
+                    scale:            width / naturalWidth,
+                    backgroundColor:  transparent ? null : '#ffffff',
+                    useCORS:          true,
+                    allowTaint:       false,
+                    logging:          false,
+                    imageTimeout:     15000,
+                    windowWidth:      naturalWidth,
+                    windowHeight:     page.offsetHeight,
+                    onclone: (doc) => {
+                        const clonedPage  = doc.getElementById('pageDisplay');
+                        const clonedInner = clonedPage.querySelector('.inner-border');
+                        if (clonedPage.dataset.mode === 'dark' && clonedInner) {
+                            clonedInner.style.backgroundColor = 'rgba(0,0,0,0.42)';
+                        }
+                        if (transparent) {
+                            clonedPage.style.backgroundColor = 'transparent';
+                            const bgLayer = clonedPage.querySelector('.bg-layer');
+                            if (bgLayer) bgLayer.style.display = 'none';
+                            if (clonedInner) {
+                                clonedInner.style.backgroundColor = 'transparent';
+                                clonedInner.style.backdropFilter = 'none';
+                            }
+                        }
+                    }
+                });
+
+                const suffix = variant === 'transparent'
+                    ? '_transparent'
+                    : (variant === 'print' ? '_print' : '_web');
+
+                const link = document.createElement('a');
+                link.download = generateFilename(suffix);
+                link.href     = canvas.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (err) {
+                console.error(err);
+                alert('حدث خطأ أثناء التصدير: ' + (err && err.message ? err.message : err));
+            } finally {
+                wrap.style.transform = origTransform;
+                page.style.marginBottom = origMarginBottom;
+                setExportBusy(false);
+            }
+        }
+
+        // ===================================================================
+        // التحديث الرئيسي
+        // ===================================================================
         function updatePage() {
             const verse    = document.getElementById('verseText').value;
-            const surah    = document.getElementById('surahName').value;
             const verseNum = document.getElementById('verseNumbers').value;
             const student  = document.getElementById('studentName').value;
             const theme    = document.getElementById('colorTheme').value;
-            const bgPath   = document.getElementById('bgSelect').value;
+            const bgVal    = document.getElementById('bgSelect').value;
+            const fontKey  = document.getElementById('fontSelect').value;
+            const frame    = document.getElementById('frameSelect').value;
+            const ratio    = document.getElementById('ratioSelect').value;
+            const corner   = document.getElementById('cornerSelect').value;
 
             const page = document.getElementById('pageDisplay');
 
-            // ===== الخلفية =====
-            if (bgPath !== 'none') {
-                page.classList.add('has-bg');
-                document.getElementById('bgImage').src = bgPath;
-            } else {
-                page.classList.remove('has-bg');
-                document.getElementById('bgImage').src = '';
-            }
+            // خط الآية + ارتفاع السطر (يحترم التحكم اليدوي)
+            const fontData = FONT_STACK[fontKey] || FONT_STACK['amiri'];
+            page.style.setProperty('--verse-font', fontData.family);
+            const leading = manualLineHeight !== null ? manualLineHeight : fontData.leading;
+            page.style.setProperty('--verse-leading', leading);
+            document.getElementById('fontSelect').dataset.font = fontKey;
 
-            // تحديث نص الآية
+            // الخلفية
+            page.dataset.bg = bgVal;
+            const bgImageEl = document.getElementById('bgImage');
+            bgImageEl.src = bgVal.startsWith('backgrounds/') ? bgVal : '';
+
+            // الوضع الضوئي
+            const darkBgs = ['dark-navy', 'dark-solid'];
+            const isDarkMode = darkBgs.includes(bgVal) || bgVal.startsWith('backgrounds/');
+            page.dataset.mode = isDarkMode ? 'dark' : 'light';
+
+            // الإطار، النسبة، اللوحة اللونية، الزوايا
+            page.dataset.frame  = frame;
+            page.dataset.ratio  = ratio;
+            page.dataset.theme  = theme;
+            page.dataset.corner = corner;
+
+            updatePrintPageSize(ratio);
+
             document.getElementById('displayVerse').innerText = verse || 'اكتب الآية هنا...';
-
-            // ضبط حجم الخط تلقائياً حسب طول النص
-            // (verse-text class is kept so .has-bg can override the colour)
             const verseEl = document.getElementById('displayVerse');
-            const len = verse.length;
-            if (len > 500) {
-                verseEl.className = 'verse-text quran-font text-xl leading-[2] text-center text-gray-800 px-4';
-            } else if (len > 300) {
-                verseEl.className = 'verse-text quran-font text-2xl leading-[2] text-center text-gray-800 px-4';
-            } else if (len > 150) {
-                verseEl.className = 'verse-text quran-font text-3xl leading-[2.2] text-center text-gray-800 px-4';
-            } else {
-                verseEl.className = 'verse-text quran-font text-4xl leading-[2.4] text-center text-gray-800 px-4';
-            }
+            verseEl.className = 'verse-text text-center text-gray-800 px-4';
 
-            // تحديث اسم السورة ورقم الآية
-            document.getElementById('displaySurah').innerText = surah ? 'سورة ' + surah : '';
+            const surahObj = SURAHS.find(x => x.num === currentSurahNum);
+            document.getElementById('displaySurah').innerText    = surahObj ? 'سورة ' + surahObj.ar : '';
             document.getElementById('displayVerseNum').innerText = verseNum ? 'الآيات: ' + verseNum : '';
 
-            // تحديث اسم الطالب
+            validateVerseNumbers();
+
             const studentBlock = document.getElementById('studentBlock');
             if (student.trim()) {
                 studentBlock.classList.remove('hidden');
@@ -452,14 +1345,14 @@
                 studentBlock.classList.add('hidden');
             }
 
-            // تحديث اللون
-            page.dataset.theme = theme;
+            syncPresetSelect();
+            updateLineHeightUI();  // إذا تغيّر الخط ← القيمة الافتراضية تختلف
+
+            if (typeof fitPageToViewport === 'function') fitPageToViewport();
+            scheduleFit();
         }
 
-        // التحديث الأولي
-        updatePage();
-
-        // ملاءمة الصفحة مع حجم الشاشة
+        // ===== ملاءمة الصفحة مع حجم الشاشة =====
         function fitPageToViewport() {
             const wrap = document.querySelector('.scale-container');
             const page = document.getElementById('pageDisplay');
@@ -471,8 +1364,28 @@
             wrap.style.transform = `scale(${scale})`;
             page.style.marginBottom = `${(scale - 1) * page.offsetHeight}px`;
         }
-        window.addEventListener('load',   fitPageToViewport);
-        window.addEventListener('resize', fitPageToViewport);
+
+        window.addEventListener('load',   () => { fitPageToViewport(); scheduleFit(); });
+        window.addEventListener('resize', () => { fitPageToViewport(); scheduleFit(); });
+
+        // ===== قائمة السورة — ربط الأحداث =====
+        function initSurahCombobox() {
+            const input = document.getElementById('surahSearch');
+            input.addEventListener('focus',   openSurahList);
+            input.addEventListener('input',   handleSurahSearchInput);
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') { e.preventDefault(); closeSurahList(); }
+            });
+            const s = SURAHS.find(x => x.num === currentSurahNum);
+            if (s) input.value = `${enDigitsToAr(s.num)} — ${s.ar} — ${s.en}`;
+        }
+
+        // ===== التشغيل الأوّلي =====
+        renderPresetSelect();
+        initSurahCombobox();
+        updateFontSizeUI();
+        updateLineHeightUI();
+        updatePage();
     </script>
 </body>
 </html>
