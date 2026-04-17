@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شهادات مسابقة القرآن الكريم - مدرسة توليب</title>
+    <link rel="icon" type="image/x-icon" href="logo.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;800&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --tulip-purple: #5c3b8b;
+            --tulip-blue: #2396d8;
+            --gold: #d4af37;
+            --dark-gold: #aa8c2c;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .quran-font {
+            font-family: 'Amiri', serif;
+        }
+
+        .title-font {
+            font-family: 'Aref Ruqaa', serif;
+        }
+
+        /* Certificate Dimensions (A4 Landscape — physical mm so print maps 1:1) */
+        .certificate-wrapper {
+            width: 297mm;
+            height: 210mm;
+            background-color: #fff;
+            position: relative;
+            margin: 0 auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 0 L100 50 L50 100 L0 50 Z" fill="none" stroke="%23f0f4f8" stroke-width="1"/></svg>');
+            background-size: 50px 50px;
+        }
+
+        /* Decorative Borders (mm insets keep the frame inside every printer's hardware margin) */
+        .outer-border {
+            position: absolute;
+            top: 6mm; bottom: 6mm; left: 6mm; right: 6mm;
+            border: 3px solid var(--tulip-blue);
+            border-radius: 15px;
+        }
+
+        .inner-border {
+            position: absolute;
+            top: 9mm; bottom: 9mm; left: 9mm; right: 9mm;
+            border: 2px solid var(--gold);
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 14mm 16mm 12mm 16mm;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Decorative accents that flank the title divider */
+        .title-accent {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        /* Tint ornament.png to the certificate gold colour */
+        .ornament-gold {
+            filter: brightness(0) saturate(100%) invert(67%) sepia(75%) saturate(380%) hue-rotate(5deg) brightness(92%) contrast(88%);
+        }
+
+        /* Corner Ornaments */
+        .corner {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M0,0 L100,0 L100,20 L20,20 L20,100 L0,100 Z" fill="%23d4af37"/><path d="M10,10 L90,10 L90,30 L30,30 L30,90 L10,90 Z" fill="%235c3b8b"/></svg>');
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        .corner-tl { top: 7mm; left: 7mm; transform: rotate(0deg); }
+        .corner-tr { top: 7mm; right: 7mm; transform: rotate(90deg); }
+        .corner-br { bottom: 7mm; right: 7mm; transform: rotate(180deg); }
+        .corner-bl { bottom: 7mm; left: 7mm; transform: rotate(270deg); }
+
+        /* Print Settings — explicit A4 landscape page box, no overrides of the wrapper dimensions */
+        @page {
+            size: 297mm 210mm;
+            margin: 0;
+        }
+
+        @media print {
+            html, body {
+                margin: 0;
+                padding: 0;
+                width: 297mm;
+                height: 210mm;
+                background: #fff;
+            }
+            .no-print { display: none !important; }
+            .flex-grow { padding: 0 !important; }
+            .scale-container { transform: none !important; }
+            .certificate-wrapper {
+                box-shadow: none;
+                margin: 0;
+                page-break-after: avoid;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        /* Screen preview scaling — continuous fit-to-viewport via JS */
+        .scale-container {
+            transform-origin: top center;
+            transition: transform 0.15s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- لوحة التحكم (لا تظهر في الطباعة) -->
+    <div class="no-print bg-white shadow-md p-6 mb-8 border-b-4 border-[color:var(--tulip-purple)]">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-[color:var(--tulip-blue)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                لوحة إصدار الشهادات
+            </h1>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 items-end">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">اسم الطالب/ـة</label>
+                    <input type="text" id="studentName" value="أحمد محمد عبدالله" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[color:var(--tulip-blue)] focus:outline-none" oninput="updateCertificate()">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">الجنس</label>
+                    <select id="gender" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[color:var(--tulip-blue)] focus:outline-none" onchange="updateCertificate()">
+                        <option value="male">طالب</option>
+                        <option value="female">طالبة</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">المستوى</label>
+                    <select id="level" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[color:var(--tulip-blue)] focus:outline-none" onchange="updateCertificate()">
+                        <option value="الأول">المستوى الأول</option>
+                        <option value="الثاني">المستوى الثاني</option>
+                        <option value="الثالث">المستوى الثالث</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">نوع الشهادة</label>
+                    <select id="certType" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[color:var(--tulip-blue)] focus:outline-none" onchange="updateCertificate()">
+                        <option value="participation">شهادة مشاركة (عامة)</option>
+                        <option value="first">مركز أول (فائز)</option>
+                        <option value="second">مركز ثاني (فائز)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">تاريخ الشهادة</label>
+                    <input type="date" id="dateInput" title="تاريخ الشهادة" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[color:var(--tulip-blue)] focus:outline-none" onchange="updateCertificate()">
+                </div>
+
+                <div>
+                    <button onclick="window.print()" class="w-full bg-[color:var(--tulip-blue)] hover:bg-[color:var(--tulip-purple)] text-white font-bold py-2 px-4 rounded transition duration-300 flex justify-center items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        طباعة الشهادة
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- منطقة عرض الشهادة -->
+    <div class="flex-grow flex justify-center pb-10 overflow-x-hidden">
+        <div class="scale-container">
+            <div id="certificate" class="certificate-wrapper">
+                <div class="outer-border"></div>
+                
+                <!-- الزوايا الزخرفية -->
+                <div class="corner corner-tl"></div>
+                <div class="corner corner-tr"></div>
+                <div class="corner corner-bl"></div>
+                <div class="corner corner-br"></div>
+
+                <div class="inner-border">
+
+                    <!-- البسملة (يجب أن تكون أول نص في الشهادة) -->
+                    <div class="quran-font text-3xl mb-2 text-[color:var(--tulip-blue)]">
+                        ﷽
+                    </div>
+
+                    <!-- الترويسة: شعار المدرسة يميناً، أيقونة القرآن يساراً، بيانات المدرسة في المنتصف -->
+                    <div class="w-full flex justify-between items-center mb-2">
+                        <div class="w-28 h-28 flex-shrink-0">
+                            <img src="tulip.png" alt="Tulip International College" class="w-full h-full object-contain" onerror="this.src='https://via.placeholder.com/150/ffffff/5c3b8b?text=Tulip+Logo'">
+                        </div>
+
+                        <div class="text-center text-[color:var(--tulip-purple)] font-bold leading-snug">
+                            <p class="text-lg">مدرسة توليب الدولية</p>
+                            <p class="text-sm">مسابقة القرآن الكريم السنوية</p>
+                        </div>
+
+                        <div class="w-20 h-20 flex-shrink-0">
+                            <img src="quran.png" alt="Quran" class="w-full h-full object-contain">
+                        </div>
+                    </div>
+
+                    <!-- عنوان الشهادة -->
+                    <div class="text-center mb-3">
+                        <h1 id="displayTitle" class="title-font text-5xl text-[color:var(--tulip-purple)] mb-1" style="text-shadow: 1px 1px 0px rgba(0,0,0,0.1);">
+                            شهـادة شكـر وتقديـر
+                        </h1>
+                        <div class="flex items-center justify-center gap-3 mt-1">
+                            <img src="colored pattern.png" alt="" class="title-accent">
+                            <div class="w-64 h-1 bg-gradient-to-r from-transparent via-[color:var(--gold)] to-transparent"></div>
+                            <img src="colored pattern.png" alt="" class="title-accent">
+                        </div>
+                    </div>
+
+                    <!-- نص الشهادة -->
+                    <div class="text-center max-w-4xl px-8">
+                        <p class="text-xl text-gray-700 leading-relaxed">
+                            انطلاقاً من قوله ﷺ: <span class="quran-font text-[color:var(--tulip-blue)] font-bold">«خَيرُكُم مَن تَعَلَّمَ القُرآنَ وَعَلَّمَهُ»</span>
+                        </p>
+                        <p id="displayGrantLine" class="text-xl text-gray-700 leading-relaxed mt-1">
+                            يسر إدارة مدرسة توليب الدولية أن تمنح هذه الشهادة للطالب:
+                        </p>
+
+                        <div class="my-3">
+                            <span id="displayName" class="title-font text-4xl text-[color:var(--tulip-purple)] px-8 py-1 border-b-2 border-[color:var(--gold)] inline-block">
+                                أحمد محمد عبدالله
+                            </span>
+                        </div>
+
+                        <p id="displayReason" class="text-xl text-gray-700 leading-relaxed">
+                            تقديراً لمشاركته الفاعلة والمتميزة في مسابقة حفظ القرآن الكريم للمرحلة الثانوية.
+                        </p>
+
+                        <div class="mt-3 flex justify-center items-center gap-4 text-xl font-bold">
+                            <span class="text-gray-600">عن المستوى:</span>
+                            <span id="displayLevel" class="bg-[color:var(--tulip-blue)] text-white px-4 py-1 rounded-full text-lg">
+                                الأول
+                            </span>
+
+                            <!-- يظهر فقط للفائزين -->
+                            <span id="rankBadge" class="hidden bg-[color:var(--gold)] text-white px-6 py-1 rounded-full text-lg shadow-md">
+                                الفائز بالمركز <span id="displayRank">الأول</span>
+                            </span>
+                        </div>
+
+                        <p id="displayDua" class="text-lg text-gray-600 mt-3 quran-font leading-relaxed">
+                            سائلين المولى عز وجل أن يجعله من أهل القرآن الذين هم أهل الله وخاصته، وأن ينفع به دينه وأمته.
+                        </p>
+                    </div>
+
+                    <!-- التواقيع -->
+                    <div class="w-full flex justify-between items-end mt-auto px-12">
+                        <div class="text-center">
+                            <h3 class="text-base font-bold text-gray-800 mb-6">مشرف المسابقة</h3>
+                            <div class="w-40 border-b border-gray-400 mx-auto"></div>
+                        </div>
+
+                        <!-- ختم وهمي + تاريخ الشهادة -->
+                        <div class="flex flex-col items-center">
+                            <div class="relative w-20 h-20 flex items-center justify-center">
+                                <img src="ornament.png" alt="" class="absolute inset-0 w-full h-full object-contain opacity-30 ornament-gold">
+                                <span class="title-font text-[color:var(--gold)] text-xs text-center leading-tight relative">اعتمد<br>مدرسة توليب</span>
+                            </div>
+                            <p class="text-sm text-gray-700 font-semibold mt-2">
+                                بتاريخ: <span id="currentDate" class="text-[color:var(--tulip-purple)]"></span>
+                            </p>
+                        </div>
+
+                        <div class="text-center">
+                            <h3 class="text-base font-bold text-gray-800 mb-6">مدير المدرسة</h3>
+                            <div class="w-40 border-b border-gray-400 mx-auto"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ضبط القيمة الافتراضية لمدخل التاريخ إلى تاريخ اليوم (YYYY-MM-DD)
+        const __today = new Date();
+        const __pad = n => String(n).padStart(2, '0');
+        document.getElementById('dateInput').value =
+            `${__today.getFullYear()}-${__pad(__today.getMonth() + 1)}-${__pad(__today.getDate())}`;
+
+        // صياغات مذكرة/مؤنثة للمحتوى العربي
+        const CERT_COPY = {
+            male: {
+                placeholder: 'اسم الطالب',
+                grant:       'يسر إدارة مدرسة توليب الدولية أن تمنح هذه الشهادة للطالب:',
+                participation: 'تقديراً لمشاركته الفاعلة والمتميزة في مسابقة حفظ القرآن الكريم للمرحلة الثانوية.',
+                winner:      'تقديراً لتفوقه وإبداعه وتحقيقه مركزاً متقدماً في مسابقة حفظ القرآن الكريم للمرحلة الثانوية.',
+                dua:         'سائلين المولى عز وجل أن يجعله من أهل القرآن الذين هم أهل الله وخاصته، وأن ينفع به دينه وأمته.',
+                rankPrefix:  'الفائز بالمركز'
+            },
+            female: {
+                placeholder: 'اسم الطالبة',
+                grant:       'يسر إدارة مدرسة توليب الدولية أن تمنح هذه الشهادة للطالبة:',
+                participation: 'تقديراً لمشاركتها الفاعلة والمتميزة في مسابقة حفظ القرآن الكريم للمرحلة الثانوية.',
+                winner:      'تقديراً لتفوقها وإبداعها وتحقيقها مركزاً متقدماً في مسابقة حفظ القرآن الكريم للمرحلة الثانوية.',
+                dua:         'سائلين المولى عز وجل أن يجعلها من أهل القرآن الذين هم أهل الله وخاصته، وأن ينفع بها دينها وأمتها.',
+                rankPrefix:  'الفائزة بالمركز'
+            }
+        };
+
+        function updateCertificate() {
+            const gender  = document.getElementById('gender').value;
+            const copy    = CERT_COPY[gender];
+            const name    = document.getElementById('studentName').value || copy.placeholder;
+            const level   = document.getElementById('level').value;
+            const type    = document.getElementById('certType').value;
+            const dateVal = document.getElementById('dateInput').value;
+
+            document.getElementById('displayName').innerText  = name;
+            document.getElementById('displayLevel').innerText = level;
+            document.getElementById('displayGrantLine').innerText = copy.grant;
+            document.getElementById('displayDua').innerText   = copy.dua;
+
+            // تحديث التاريخ المعروض على الشهادة
+            const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+            const dateObj = dateVal ? new Date(dateVal) : new Date();
+            document.getElementById('currentDate').innerText =
+                dateObj.toLocaleDateString('ar-EG', dateOptions);
+
+            const titleEl  = document.getElementById('displayTitle');
+            const reasonEl = document.getElementById('displayReason');
+            const rankBadge = document.getElementById('rankBadge');
+            const rankEl   = document.getElementById('displayRank');
+
+            if (type === 'participation') {
+                titleEl.innerText  = 'شهـادة شكـر وتقديـر';
+                reasonEl.innerText = copy.participation;
+                rankBadge.classList.add('hidden');
+                titleEl.classList.replace('text-[color:var(--gold)]', 'text-[color:var(--tulip-purple)]');
+            } else {
+                titleEl.innerText  = 'شهـادة تفـوق وحفـظ';
+                reasonEl.innerText = copy.winner;
+                rankBadge.classList.remove('hidden');
+
+                // تغيير لون العنوان ليعطي طابع الفوز
+                titleEl.classList.replace('text-[color:var(--tulip-purple)]', 'text-[color:var(--gold)]');
+
+                rankEl.innerText = (type === 'first') ? 'الأول' : 'الثاني';
+                rankBadge.firstChild.textContent = copy.rankPrefix + ' ';
+            }
+        }
+
+        // تشغيل التحديث الأولي
+        updateCertificate();
+
+        // ملاءمة الشهادة مع حجم الشاشة أثناء المعاينة (لا يؤثر على الطباعة)
+        function fitCertificateToViewport() {
+            const wrap = document.querySelector('.scale-container');
+            const cert = document.getElementById('certificate');
+            if (!wrap || !cert) return;
+            wrap.style.transform = 'none';
+            const natural = cert.getBoundingClientRect().width;
+            const available = Math.min(window.innerWidth - 40, natural);
+            const scale = Math.min(1, available / natural);
+            wrap.style.transform = `scale(${scale})`;
+            cert.style.marginBottom = `${(scale - 1) * cert.offsetHeight}px`;
+        }
+        window.addEventListener('load',   fitCertificateToViewport);
+        window.addEventListener('resize', fitCertificateToViewport);
+
+        // إخفاء عنوان المستند أثناء الطباعة حتى لا يظهر في ترويسة المتصفح
+        let __origTitle = document.title;
+        window.addEventListener('beforeprint', () => {
+            __origTitle = document.title;
+            document.title = ' ';
+        });
+        window.addEventListener('afterprint', () => {
+            document.title = __origTitle;
+        });
+    </script>
+</body>
+</html>
