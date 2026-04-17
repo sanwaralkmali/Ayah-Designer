@@ -6,7 +6,7 @@
     <title>مصمم الآيات القرآنية</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;800&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;700&family=Reem+Kufi:wght@400;500;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;800&family=Changa:wght@400;600;700&family=El+Messiri:wght@400;500;700&family=Harmattan:wght@400;700&family=Jomhuria&family=Kufam:wght@400;500;600;700&family=Lateef:wght@400;700&family=Markazi+Text:wght@400;500;700&family=Mirza:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Rakkas&family=Reem+Kufi:wght@400;500;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #1a6b3c;
@@ -43,6 +43,17 @@
         #fontSelect option[value="aref-ruqaa"]   { font-family: 'Aref Ruqaa', serif; }
         #fontSelect option[value="lateef"]       { font-family: 'Lateef', serif; }
         #fontSelect option[value="noto-naskh"]   { font-family: 'Noto Naskh Arabic', serif; }
+        #fontSelect option[value="el-messiri"]   { font-family: 'El Messiri', serif; }
+        #fontSelect option[value="tajawal"]      { font-family: 'Tajawal', sans-serif; }
+        #fontSelect option[value="markazi"]      { font-family: 'Markazi Text', serif; }
+        #fontSelect option[value="harmattan"]    { font-family: 'Harmattan', serif; }
+        #fontSelect option[value="changa"]       { font-family: 'Changa', sans-serif; }
+        #fontSelect option[value="nastaliq"]     { font-family: 'Noto Nastaliq Urdu', serif; }
+        #fontSelect option[value="rakkas"]       { font-family: 'Rakkas', serif; }
+        #fontSelect option[value="mirza"]        { font-family: 'Mirza', serif; }
+        #fontSelect option[value="almarai"]      { font-family: 'Almarai', sans-serif; }
+        #fontSelect option[value="kufam"]        { font-family: 'Kufam', sans-serif; }
+        #fontSelect option[value="jomhuria"]     { font-family: 'Jomhuria', serif; }
 
         #fontSelect[data-font="amiri"]        { font-family: 'Amiri', serif; }
         #fontSelect[data-font="scheherazade"] { font-family: 'Scheherazade New', serif; }
@@ -50,6 +61,17 @@
         #fontSelect[data-font="aref-ruqaa"]   { font-family: 'Aref Ruqaa', serif; }
         #fontSelect[data-font="lateef"]       { font-family: 'Lateef', serif; }
         #fontSelect[data-font="noto-naskh"]   { font-family: 'Noto Naskh Arabic', serif; }
+        #fontSelect[data-font="el-messiri"]   { font-family: 'El Messiri', serif; }
+        #fontSelect[data-font="tajawal"]      { font-family: 'Tajawal', sans-serif; }
+        #fontSelect[data-font="markazi"]      { font-family: 'Markazi Text', serif; }
+        #fontSelect[data-font="harmattan"]    { font-family: 'Harmattan', serif; }
+        #fontSelect[data-font="changa"]       { font-family: 'Changa', sans-serif; }
+        #fontSelect[data-font="nastaliq"]     { font-family: 'Noto Nastaliq Urdu', serif; }
+        #fontSelect[data-font="rakkas"]       { font-family: 'Rakkas', serif; }
+        #fontSelect[data-font="mirza"]        { font-family: 'Mirza', serif; }
+        #fontSelect[data-font="almarai"]      { font-family: 'Almarai', sans-serif; }
+        #fontSelect[data-font="kufam"]        { font-family: 'Kufam', sans-serif; }
+        #fontSelect[data-font="jomhuria"]     { font-family: 'Jomhuria', serif; }
 
         /* ===== صفحة المعاينة — الأبعاد تُضبط عبر data-ratio ===== */
         .page-wrapper {
@@ -59,9 +81,18 @@
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
             overflow: hidden;
         }
-        .page-wrapper[data-ratio="portrait"]  { width: 210mm; height: 297mm; }
-        .page-wrapper[data-ratio="landscape"] { width: 297mm; height: 210mm; }
-        .page-wrapper[data-ratio="square"]    { width: 210mm; height: 210mm; }
+        .page-wrapper[data-ratio="portrait"]      { width: 210mm; height: 297mm; }
+        .page-wrapper[data-ratio="landscape"]     { width: 297mm; height: 210mm; }
+        .page-wrapper[data-ratio="square"]        { width: 210mm; height: 210mm; }
+        /* مقاسات كبيرة (بوسترات) */
+        .page-wrapper[data-ratio="a3-portrait"]   { width: 297mm; height: 420mm; }
+        .page-wrapper[data-ratio="a3-landscape"]  { width: 420mm; height: 297mm; }
+        /* مقاس صغير */
+        .page-wrapper[data-ratio="a5-portrait"]   { width: 148mm; height: 210mm; }
+        /* شبكات اجتماعية (بكسل) */
+        .page-wrapper[data-ratio="instagram"]     { width: 1080px; height: 1080px; }
+        .page-wrapper[data-ratio="story"]         { width: 1080px; height: 1920px; }
+        .page-wrapper[data-ratio="twitter"]       { width: 1500px; height: 500px; }
 
         /* نمط زخرفي خلفي — يظهر فقط عندما data-bg="none" */
         .page-wrapper[data-bg="none"]::before {
@@ -188,6 +219,14 @@
             filter: brightness(0) saturate(100%) invert(67%) sepia(75%) saturate(380%) hue-rotate(5deg) brightness(92%) contrast(88%);
         }
 
+        /* ألوان أساسية تتبع لوحة اللون (الوضع الفاتح) */
+        .basmala,
+        .surah-label,
+        .student-name { color: var(--primary); }
+
+        /* الأيقونة اليسرى في شريط اسم السورة معكوسة أفقياً */
+        .flip-x { transform: scaleX(-1); }
+
         /* ===== أنماط الإطار ===== */
         .page-wrapper[data-frame="geometric"] .outer-border {
             border-style: double;
@@ -302,6 +341,15 @@
         .page-wrapper[data-theme="white"]         { --primary: #ffffff; --primary-light: #f0f0f0; --accent: #e8d07a; }
         .page-wrapper[data-theme="brown"]         { --primary: #6b4423; --primary-light: #8b5e3c; --accent: #b8864d; }
         .page-wrapper[data-theme="white-minimal"] { --primary: #ffffff; --primary-light: #e5e5e5; --accent: #9aa0a6; }
+        /* لوحات ألوان إضافية */
+        .page-wrapper[data-theme="emerald"]       { --primary: #047857; --primary-light: #059669; --accent: #d4af37; }
+        .page-wrapper[data-theme="turquoise"]     { --primary: #0891b2; --primary-light: #06b6d4; --accent: #f59e0b; }
+        .page-wrapper[data-theme="crimson"]       { --primary: #991b1b; --primary-light: #b91c1c; --accent: #d4af37; }
+        .page-wrapper[data-theme="midnight"]      { --primary: #1e1b4b; --primary-light: #3730a3; --accent: #fbbf24; }
+        .page-wrapper[data-theme="rose-gold"]     { --primary: #9d174d; --primary-light: #be185d; --accent: #f4a38c; }
+        .page-wrapper[data-theme="forest"]        { --primary: #14532d; --primary-light: #15803d; --accent: #b8860b; }
+        .page-wrapper[data-theme="sand"]          { --primary: #92400e; --primary-light: #b45309; --accent: #d4af37; }
+        .page-wrapper[data-theme="burgundy"]      { --primary: #7f1d1d; --primary-light: #991b1b; --accent: #d4af37; }
 
         .page-wrapper[data-theme="blue"]:not([data-corner]):not([data-corner="classic"]) .corner,
         .page-wrapper[data-theme="blue"][data-corner="classic"] .corner,
@@ -502,6 +550,17 @@
                         <option value="aref-ruqaa">Aref Ruqaa — رُقعة</option>
                         <option value="lateef">Lateef — لطيف</option>
                         <option value="noto-naskh">Noto Naskh — نَسخ حديث</option>
+                        <option value="el-messiri">El Messiri — المسيري</option>
+                        <option value="tajawal">Tajawal — تجوال</option>
+                        <option value="markazi">Markazi — مَركزي</option>
+                        <option value="harmattan">Harmattan — هرمتّان</option>
+                        <option value="changa">Changa — تشانغا</option>
+                        <option value="nastaliq">Noto Nastaliq — نستعليق</option>
+                        <option value="rakkas">Rakkas — رقّاس</option>
+                        <option value="mirza">Mirza — ميرزا</option>
+                        <option value="almarai">Almarai — المراعي</option>
+                        <option value="kufam">Kufam — كوفام</option>
+                        <option value="jomhuria">Jomhuria — جمهورية</option>
                     </select>
                 </div>
             </div>
@@ -531,15 +590,33 @@
                 <div>
                     <label for="colorTheme" class="block text-sm font-semibold text-gray-700 mb-2">اللوحة اللونية</label>
                     <select id="colorTheme" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none" onchange="updatePage()">
-                        <option value="green">أخضر (كلاسيكي)</option>
-                        <option value="blue">أزرق</option>
-                        <option value="purple">بنفسجي</option>
-                        <option value="teal">أخضر مائي</option>
-                        <option value="gold">ذهبي</option>
-                        <option value="white-gold">أبيض وذهبي</option>
-                        <option value="white">أبيض دافئ</option>
-                        <option value="brown">بُنّي</option>
-                        <option value="white-minimal">أبيض مينيمال</option>
+                        <optgroup label="كلاسيكي">
+                            <option value="green">أخضر (كلاسيكي)</option>
+                            <option value="blue">أزرق</option>
+                            <option value="purple">بنفسجي</option>
+                            <option value="teal">أخضر مائي</option>
+                            <option value="brown">بُنّي</option>
+                        </optgroup>
+                        <optgroup label="ذهبي">
+                            <option value="gold">ذهبي</option>
+                            <option value="white-gold">أبيض وذهبي</option>
+                            <option value="rose-gold">ذهبي وردي</option>
+                        </optgroup>
+                        <optgroup label="داكن">
+                            <option value="midnight">ليلي عميق</option>
+                            <option value="forest">غابة داكنة</option>
+                            <option value="burgundy">نبيذي</option>
+                            <option value="crimson">قرمزي</option>
+                        </optgroup>
+                        <optgroup label="حيوي">
+                            <option value="emerald">زمرّدي</option>
+                            <option value="turquoise">فيروزي</option>
+                            <option value="sand">رمال الصحراء</option>
+                        </optgroup>
+                        <optgroup label="نظيف">
+                            <option value="white">أبيض دافئ</option>
+                            <option value="white-minimal">أبيض مينيمال</option>
+                        </optgroup>
                     </select>
                 </div>
 
@@ -555,9 +632,19 @@
                 <div>
                     <label for="ratioSelect" class="block text-sm font-semibold text-gray-700 mb-2">نسبة اللوحة</label>
                     <select id="ratioSelect" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-[#1a6b3c] focus:outline-none" onchange="updatePage()">
-                        <option value="portrait">طولي (A4)</option>
-                        <option value="landscape">عرضي (A4)</option>
-                        <option value="square">مربّع (1:1)</option>
+                        <optgroup label="طباعة">
+                            <option value="portrait">طولي A4</option>
+                            <option value="landscape">عرضي A4</option>
+                            <option value="square">مربّع A4</option>
+                            <option value="a3-portrait">بوستر طولي A3</option>
+                            <option value="a3-landscape">بوستر عرضي A3</option>
+                            <option value="a5-portrait">صغير A5</option>
+                        </optgroup>
+                        <optgroup label="شبكات اجتماعية">
+                            <option value="instagram">إنستجرام (1:1)</option>
+                            <option value="story">ستوري (9:16)</option>
+                            <option value="twitter">تويتر / X (3:1)</option>
+                        </optgroup>
                     </select>
                 </div>
 
@@ -604,6 +691,27 @@
                         <button type="button" class="tune-reset" id="lineHeightReset" onclick="resetLineHeight()" disabled>تلقائي</button>
                     </div>
                 </div>
+            </div>
+
+            <!-- إظهار / إخفاء العناصر -->
+            <div class="mb-2 flex flex-wrap gap-5 items-center bg-gray-50 border border-gray-200 rounded p-3">
+                <span class="text-sm font-semibold text-gray-700">إظهار:</span>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="showBasmala" checked onchange="updatePage()" class="w-4 h-4 accent-[#1a6b3c]">
+                    <span class="text-sm">البسملة ﷽</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="showSurahInfo" checked onchange="updatePage()" class="w-4 h-4 accent-[#1a6b3c]">
+                    <span class="text-sm">اسم السورة + رقم الآية</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="showOrnaments" checked onchange="updatePage()" class="w-4 h-4 accent-[#1a6b3c]">
+                    <span class="text-sm">الزخارف العلوية والسفلية</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="showDividers" checked onchange="updatePage()" class="w-4 h-4 accent-[#1a6b3c]">
+                    <span class="text-sm">الفواصل</span>
+                </label>
             </div>
 
             <!-- صف أزرار الإجراءات -->
@@ -654,16 +762,19 @@
 
                 <div class="inner-border">
 
-                    <img src="icons/ornament.png" alt="" class="w-12 h-12 ornament-gold opacity-40 mb-2">
+                    <!-- الزخرفة العلوية (قابلة للإخفاء) -->
+                    <img id="topOrnament" src="icons/ornament.png" alt="" class="w-12 h-12 ornament-gold opacity-40 mb-2">
 
-                    <div class="basmala quran-font text-3xl mb-3" style="color: var(--primary);">
-                        ﷽
-                    </div>
-
-                    <div class="divider mb-6">
-                        <div class="divider-line"></div>
-                        <img src="icons/colored pattern.png" alt="" class="divider-icon">
-                        <div class="divider-line"></div>
+                    <!-- البسملة + الفاصل تحتها (قابل للإخفاء) -->
+                    <div id="basmalaBlock">
+                        <div class="basmala quran-font text-3xl mb-3">
+                            ﷽
+                        </div>
+                        <div class="divider divider-top mb-6">
+                            <div class="divider-line"></div>
+                            <img src="icons/colored pattern.png" alt="" class="divider-icon">
+                            <div class="divider-line"></div>
+                        </div>
                     </div>
 
                     <div class="verse-frame flex-grow flex items-center justify-center w-full mb-6">
@@ -672,31 +783,35 @@
                         </p>
                     </div>
 
-                    <div class="divider mb-4">
-                        <div class="divider-line"></div>
-                        <img src="icons/pattern.png" alt="" class="divider-icon opacity-60">
-                        <div class="divider-line"></div>
-                    </div>
-
-                    <div class="flex items-center gap-3 mb-4">
-                        <img src="icons/quran.png" alt="" class="w-10 h-10">
-                        <div class="text-center">
-                            <p id="displaySurah" class="surah-label title-font text-2xl" style="color: var(--primary);">
-                                سورة الفاتحة
-                            </p>
-                            <p id="displayVerseNum" class="verse-num text-sm text-gray-500">
-                                الآيات: ١ - ٤
-                            </p>
+                    <!-- الفاصل فوق اسم السورة + كتلة اسم السورة (قابلة للإخفاء) -->
+                    <div id="surahInfoBlock">
+                        <div class="divider divider-bottom mb-4">
+                            <div class="divider-line"></div>
+                            <img src="icons/pattern.png" alt="" class="divider-icon opacity-60">
+                            <div class="divider-line"></div>
                         </div>
-                        <img src="icons/quran.png" alt="" class="w-10 h-10" style="transform: scaleX(-1);">
+
+                        <div class="flex items-center gap-3 mb-4">
+                            <img src="icons/quran.png" alt="" class="w-10 h-10">
+                            <div class="text-center">
+                                <p id="displaySurah" class="surah-label title-font text-2xl">
+                                    سورة الفاتحة
+                                </p>
+                                <p id="displayVerseNum" class="verse-num text-sm text-gray-500">
+                                    الآيات: ١ - ٤
+                                </p>
+                            </div>
+                            <img src="icons/quran.png" alt="" class="w-10 h-10 flip-x">
+                        </div>
                     </div>
 
                     <div id="studentBlock" class="mt-auto pt-4 text-center hidden">
                         <p class="student-label text-sm text-gray-400 mb-1">حفظ وتلاوة الطالب/ـة</p>
-                        <p id="displayStudent" class="student-name title-font text-xl" style="color: var(--primary);"></p>
+                        <p id="displayStudent" class="student-name title-font text-xl"></p>
                     </div>
 
-                    <div class="mt-auto pt-3">
+                    <!-- الزخرفة السفلية (قابلة للإخفاء) -->
+                    <div id="bottomOrnamentWrap" class="mt-auto pt-3">
                         <img src="icons/ornament.png" alt="" class="w-10 h-10 ornament-gold opacity-30 mx-auto">
                     </div>
 
@@ -713,7 +828,18 @@
             'reem-kufi':    { family: "'Reem Kufi', sans-serif",     leading: 1.70 },
             'aref-ruqaa':   { family: "'Aref Ruqaa', serif",         leading: 2.00 },
             'lateef':       { family: "'Lateef', serif",             leading: 2.15 },
-            'noto-naskh':   { family: "'Noto Naskh Arabic', serif",  leading: 2.10 }
+            'noto-naskh':   { family: "'Noto Naskh Arabic', serif",  leading: 2.10 },
+            'el-messiri':   { family: "'El Messiri', serif",         leading: 1.95 },
+            'tajawal':      { family: "'Tajawal', sans-serif",       leading: 1.85 },
+            'markazi':      { family: "'Markazi Text', serif",       leading: 2.05 },
+            'harmattan':    { family: "'Harmattan', serif",          leading: 1.95 },
+            'changa':       { family: "'Changa', sans-serif",        leading: 1.80 },
+            'nastaliq':     { family: "'Noto Nastaliq Urdu', serif", leading: 2.80 }, // النستعليق طويل وانسيابي — يحتاج تباعداً كبيراً
+            'rakkas':       { family: "'Rakkas', serif",             leading: 1.65 }, // عنوان تعبيري
+            'mirza':        { family: "'Mirza', serif",              leading: 2.10 }, // نسخ أنيق
+            'almarai':      { family: "'Almarai', sans-serif",       leading: 1.75 }, // ساندس حديث
+            'kufam':        { family: "'Kufam', sans-serif",         leading: 1.75 }, // كوفي حديث
+            'jomhuria':     { family: "'Jomhuria', serif",           leading: 1.50 }  // عرض ثقيل — ضيّق
         };
 
         // ===== قاعدة بيانات السور (114 سورة — عدّ حفص) =====
@@ -843,7 +969,15 @@
             { id:'minimal-gold',   nameAr:'ذهب مينيمال',     nameEn:'Minimal Gold',        font:'lateef',       bg:'none',                            theme:'gold',          frame:'none',       ratio:'square',    corner:'none' },
             { id:'night-mihrab',   nameAr:'محراب الليل',     nameEn:'Night Mihrab',        font:'amiri',        bg:'backgrounds/background-1.jpg',    theme:'white',         frame:'ornamental', ratio:'portrait',  corner:'classic' },
             { id:'ottoman-tughra', nameAr:'طغراء عثمانية',   nameEn:'Ottoman Tughra',      font:'aref-ruqaa',   bg:'cream',                           theme:'brown',         frame:'ornamental', ratio:'portrait',  corner:'rub-el-hizb' },
-            { id:'modern-card',    nameAr:'بطاقة حديثة',     nameEn:'Modern Card',         font:'noto-naskh',   bg:'dark-solid',                      theme:'white-minimal', frame:'none',       ratio:'square',    corner:'none' }
+            { id:'modern-card',    nameAr:'بطاقة حديثة',     nameEn:'Modern Card',         font:'noto-naskh',   bg:'dark-solid',                      theme:'white-minimal', frame:'none',       ratio:'square',    corner:'none' },
+            { id:'emerald-nights', nameAr:'أمسيات زمرّدية',  nameEn:'Emerald Nights',      font:'amiri',        bg:'backgrounds/background-3.jpg',    theme:'emerald',       frame:'ornamental', ratio:'portrait',  corner:'rub-el-hizb' },
+            { id:'desert-sand',    nameAr:'رمال الصحراء',     nameEn:'Desert Sand',         font:'lateef',       bg:'parchment',                       theme:'sand',          frame:'ornamental', ratio:'portrait',  corner:'ornament' },
+            { id:'azure-mosque',   nameAr:'مسجد سماوي',       nameEn:'Azure Mosque',        font:'scheherazade', bg:'dark-navy',                       theme:'turquoise',     frame:'geometric',  ratio:'landscape', corner:'islamic-star' },
+            { id:'ramadan-night',  nameAr:'قنديل رمضان',      nameEn:'Ramadan Lantern',     font:'amiri',        bg:'backgrounds/background-4.jpg',    theme:'midnight',      frame:'ornamental', ratio:'portrait',  corner:'mihrab' },
+            { id:'persian-rose',   nameAr:'وردة فارسية',      nameEn:'Persian Rose',        font:'el-messiri',   bg:'cream',                           theme:'rose-gold',     frame:'ornamental', ratio:'portrait',  corner:'rosette' },
+            { id:'kufic-modern',   nameAr:'كوفي حديث',        nameEn:'Kufic Modern',        font:'reem-kufi',    bg:'dark-solid',                      theme:'forest',        frame:'none',       ratio:'instagram', corner:'none' },
+            { id:'burgundy-manuscript', nameAr:'مخطوط نبيذي', nameEn:'Burgundy Manuscript', font:'markazi',      bg:'parchment',                       theme:'burgundy',      frame:'ornamental', ratio:'portrait',  corner:'colored-star' },
+            { id:'story-poster',   nameAr:'ستوري شاعري',      nameEn:'Story Poster',        font:'tajawal',      bg:'backgrounds/background-2.jpg',    theme:'white-gold',    frame:'none',       ratio:'story',     corner:'none' }
         ];
 
         // ===== تحويل الأرقام =====
@@ -913,9 +1047,15 @@
         // ===== تحديث حجم صفحة الطباعة حسب النسبة =====
         function updatePrintPageSize(ratio) {
             const sizes = {
-                'portrait':  { w: '210mm', h: '297mm' },
-                'landscape': { w: '297mm', h: '210mm' },
-                'square':    { w: '210mm', h: '210mm' }
+                'portrait':      { w: '210mm',  h: '297mm'  },
+                'landscape':     { w: '297mm',  h: '210mm'  },
+                'square':        { w: '210mm',  h: '210mm'  },
+                'a3-portrait':   { w: '297mm',  h: '420mm'  },
+                'a3-landscape':  { w: '420mm',  h: '297mm'  },
+                'a5-portrait':   { w: '148mm',  h: '210mm'  },
+                'instagram':     { w: '1080px', h: '1080px' },
+                'story':         { w: '1080px', h: '1920px' },
+                'twitter':       { w: '1500px', h: '500px'  }
             };
             const { w, h } = sizes[ratio] || sizes.portrait;
             let style = document.getElementById('dynamicPrintSize');
@@ -1344,6 +1484,20 @@
             } else {
                 studentBlock.classList.add('hidden');
             }
+
+            // إظهار / إخفاء عناصر اللوحة عبر صناديق الاختيار
+            const showBasmala    = document.getElementById('showBasmala').checked;
+            const showSurahInfo  = document.getElementById('showSurahInfo').checked;
+            const showOrnaments  = document.getElementById('showOrnaments').checked;
+            const showDividers   = document.getElementById('showDividers').checked;
+            document.getElementById('basmalaBlock').classList.toggle('hidden', !showBasmala);
+            document.getElementById('surahInfoBlock').classList.toggle('hidden', !showSurahInfo);
+            document.getElementById('topOrnament').classList.toggle('hidden', !showOrnaments);
+            document.getElementById('bottomOrnamentWrap').classList.toggle('hidden', !showOrnaments);
+            // الفواصل الداخلية (التي تحت البسملة وفوق اسم السورة) تُخفى معاً
+            document.querySelectorAll('.divider-top, .divider-bottom').forEach(el => {
+                el.classList.toggle('hidden', !showDividers);
+            });
 
             syncPresetSelect();
             updateLineHeightUI();  // إذا تغيّر الخط ← القيمة الافتراضية تختلف
