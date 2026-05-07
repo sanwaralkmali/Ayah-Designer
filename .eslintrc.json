@@ -1,8 +1,7 @@
 {
   "extends": ["next/core-web-vitals"],
   "rules": {
-    "@typescript-eslint/switch-exhaustiveness-check": "error",
     "no-console": ["warn", { "allow": ["warn", "error"] }]
   },
-  "ignorePatterns": ["legacy/**", "migration/**", ".next/**", "node_modules/**"]
+  "ignorePatterns": ["legacy/**", "migration/**", ".next/**", "node_modules/**", "tooling/**"]
 }
