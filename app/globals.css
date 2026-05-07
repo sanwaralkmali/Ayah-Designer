@@ -1,0 +1,254 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* CSS variable surfaces consumed by the designer canvas at runtime.
+   Defaults below match the verse-card "green / classic" theme; per-design
+   overrides live on #pageDisplay via data-theme="..." (legacy verse.html:336-353). */
+:root {
+  --primary:        #1a6b3c;
+  --primary-light:  #2a9d5c;
+  --accent:         #d4af37;
+  --accent-dark:    #aa8c2c;
+
+  /* Per-design verse text color — overridden per instance by the
+     <style id="verse-canvas-vars"> tag injected from VerseDesigner.
+     Default is the lamar-reference forest green. */
+  --canvas-text:    #1f6b34;
+
+  /* Panel sizing + opacity. Phase A originally exposed a single panelInsetMm;
+     a follow-up split it into per-axis values so the frame can be resized
+     horizontally and vertically apart. Each axis maps to its own CSS var
+     here, written by VerseDesigner.tsx's <style> injection at runtime.
+     Default 11% ↔ 22mm at the 0.5×percent mapping (matches the prior
+     uniform-inset visual). The bg triplet flips on data-mode="dark";
+     opacity goes through verse-panel-bg. */
+  --panel-inset-x: 11%;
+  --panel-inset-y: 11%;
+  --panel-opacity: 1;
+  --panel-bg:      254 252 246;
+
+  /* Print-page dimensions — written by useDynamicPrintSize(ratio) at runtime.
+     Defaults to A4 portrait so a fresh print without ratio set still works. */
+  --print-w: 210mm;
+  --print-h: 297mm;
+}
+
+/* Dark-mode panel — overrides --panel-bg on the canvas root. The cream/dark
+   choice was previously inlined as a Tailwind class; routing it through a
+   CSS var lets verse-panel-bg apply --panel-opacity to whichever color is
+   active. */
+[data-mode="dark"]  { --panel-bg: 13 27 42; }
+[data-mode="light"] { --panel-bg: 254 252 246; }
+
+/* The cartouche wrapper. Sized via --panel-inset-x / --panel-inset-y so
+   VerseDesigner can drive it from state.panelInsetXMm / panelInsetYMm
+   independently. Default 11% on each axis (matches the prior uniform 78%
+   panel). The four-side breakout (top/right/bottom/left) instead of the
+   `inset` shorthand is what enables independent X vs Y. */
+.verse-panel-frame {
+  position: absolute;
+  top:    var(--panel-inset-y, 11%);
+  right:  var(--panel-inset-x, 11%);
+  bottom: var(--panel-inset-y, 11%);
+  left:   var(--panel-inset-x, 11%);
+}
+
+/* The panel background. rgb()-with-alpha resolves --panel-bg (RGB triplet)
+   against --panel-opacity. Modern color-syntax — Chrome 65+, Safari 15.4+,
+   Firefox 113+ — covers every browser that runs Next 15. */
+.verse-panel-bg {
+  background-color: rgb(var(--panel-bg) / var(--panel-opacity, 1));
+}
+
+/* SVG fill counterpart used by Phase-D irregular panel silhouettes. The same
+   --panel-bg + --panel-opacity vars resolve here, so a panel bg recoloring
+   (theme switch / dark mode / opacity slider) flows through to mihrab /
+   scalloped / quatrefoil / etc. SVG paths consume this via className. */
+.verse-panel-svg-fill {
+  fill: rgb(var(--panel-bg) / var(--panel-opacity, 1));
+}
+
+/* SVG stroke for the main panel silhouette outline. Routes both colour and
+   width through CSS vars so the user's accent picker and frame-stroke slider
+   propagate without per-element styling. Used by the SvgShape wrapper. */
+.verse-panel-svg-stroke-main {
+  stroke:       var(--accent);
+  stroke-width: var(--frame-stroke, 1.5);
+}
+
+/* Panel shadow — driven by --panel-shadow-blur + --panel-shadow-color, both
+   written by VerseDesigner from the panelShadowIntensity slider. One
+   declaration covers Cartouche / Tablet / NonePanel (HTML box-shadow) and
+   another covers the SVG silhouettes (filter: drop-shadow). */
+.verse-panel-shadow {
+  box-shadow: 0 8px var(--panel-shadow-blur, 25px) var(--panel-shadow-color, rgba(0, 0, 0, 0.2));
+}
+.verse-panel-svg-shadow {
+  filter: drop-shadow(0 8px var(--panel-shadow-blur, 25px) var(--panel-shadow-color, rgba(0, 0, 0, 0.2)));
+}
+
+/* Corner ornaments — width / height computed from a responsive base size
+   times the user's corner-scale multiplier. Mobile gets 36px base; ≥sm
+   bumps to 48px (matching the prior `w-9 sm:w-12` Tailwind responsive
+   pair). The user's slider injects --corner-scale (decimal multiplier:
+   0.5 → 50%, 1 → 100%, 2 → 200%). */
+.verse-corner-ornament {
+  --corner-base: 36px;
+  width:  calc(var(--corner-base) * var(--corner-scale, 1));
+  height: calc(var(--corner-base) * var(--corner-scale, 1));
+}
+@media (min-width: 640px) {
+  .verse-corner-ornament {
+    --corner-base: 48px;
+  }
+}
+
+/* ───── Background-layer infra (Phase B) ───────────────────────────────────
+   The verse canvas now splits the bg into its own absolutely-positioned
+   <div data-bg=... className="verse-bg-layer">. That lets blur + brightness
+   filters apply to the image only, leaving the panel + verse text crisp.
+   The dim overlay sits between the bg and the panel. */
+
+.verse-bg-layer {
+  position: absolute;
+  inset: 0;
+  filter: blur(var(--bg-blur, 0px)) brightness(var(--bg-brightness, 100%));
+  pointer-events: none;
+}
+
+.verse-bg-dim-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: black;
+  opacity: var(--bg-dim, 0);
+  pointer-events: none;
+}
+
+/* User-uploaded backgrounds. data-bg starts with "upload-<uuid>" — globals.css
+   can't know the blob: URL, so VerseDesigner.tsx injects a per-instance
+   --custom-bg-url var into the canvas root. This single rule applies it.
+   Falls back to none() so non-upload designs are unaffected. */
+.verse-bg-layer[data-bg^="upload-"] {
+  background-image:    var(--custom-bg-url, none);
+  background-size:     cover;
+  background-position: center;
+}
+
+/* ───── Verse-text typography effects (Phase C) ────────────────────────────
+   Three CSS vars come from VerseDesigner's <style> injection — letter-
+   spacing, weight, and italic — and apply only to the verse <p>, not to
+   basmala or the surah-info row. text-shadow variants attach via the
+   data-verse-shadow attribute on the same element. Default values keep
+   pre-Phase-C designs visually identical. */
+
+.verse-text-content {
+  letter-spacing: var(--verse-letter-spacing, 0em);
+  font-weight:    var(--verse-font-weight,    400);
+  font-style:     var(--verse-font-style,     normal);
+  /* Text outline / stroke. -webkit-text-stroke is the only supported syntax
+     in Chrome / Safari / Firefox at the time of writing. When width is 0
+     the stroke effectively disappears, matching the default state. Plays
+     nicely with gold-foil shadow: the gradient fills the glyph, the stroke
+     outlines it. */
+  -webkit-text-stroke: var(--verse-text-stroke-w, 0px) var(--verse-text-stroke-c, #ffffff);
+}
+
+.verse-text-content[data-verse-shadow="soft"] {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.verse-text-content[data-verse-shadow="crisp"] {
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* Gold-foil — the verse text becomes a gold gradient via background-clip:text.
+   color: transparent reveals the gradient through the glyph silhouette.
+   We add a subtle bottom shadow for depth. -webkit- prefix kept for Safari. */
+.verse-text-content[data-verse-shadow="gold-foil"] {
+  background-image:
+    linear-gradient(180deg, #f5dc80 0%, #d4af37 45%, #aa8c2c 100%);
+  -webkit-background-clip:  text;
+          background-clip:  text;
+  -webkit-text-fill-color:  transparent;
+          color:            transparent;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* ───── Per-background rules ─────────────────────────────────────────────
+   Driven by `data-bg="..."` on the canvas root (set in VerseContents).
+   Each photo background uses cover-positioning so the verse panel can sit
+   centered against any aspect ratio. Solid backgrounds use a flat color.
+   Pattern fallback (`none`) shows the SVG diamond from the legacy. */
+
+/* Photo backgrounds */
+[data-bg="background-1"] { background-image: url('/backgrounds/background-1.jpg'); background-size: cover; background-position: center; }
+[data-bg="background-2"] { background-image: url('/backgrounds/background-2.jpg'); background-size: cover; background-position: center; }
+[data-bg="background-3"] { background-image: url('/backgrounds/background-3.jpg'); background-size: cover; background-position: center; }
+[data-bg="background-4"] { background-image: url('/backgrounds/background-4.jpg'); background-size: cover; background-position: center; }
+[data-bg="background-5"] { background-image: url('/backgrounds/background-5.jpg'); background-size: cover; background-position: center; }
+
+/* Reference-tuned (Phase-4 turn 4 once Unsplash sourcing lands; until then
+   they fall back to the SVG pattern, which is visually obvious as "missing"). */
+[data-bg="forest"]            { background-color: #14532d; }
+[data-bg="ocean"]             { background-color: #1a2d6b; }
+[data-bg="ornament-burgundy"] { background-color: #7a1f1f; }
+
+/* Solid backgrounds */
+[data-bg="parchment"] {
+  background-color: #f4e4bc;
+  background-image:
+    radial-gradient(ellipse at top left,     rgba(255, 255, 255, 0.35) 0%, transparent 45%),
+    radial-gradient(ellipse at bottom right, rgba(160, 120, 60, 0.18)  0%, transparent 45%);
+}
+[data-bg="cream"]      { background-color: #faf3e0; }
+[data-bg="dark-navy"]  { background-color: #0d1b2a; }
+[data-bg="dark-solid"] { background-color: #1a1a1a; }
+
+/* Pattern fallback — legacy SVG diamond pattern for "none". */
+[data-bg="none"] {
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml;utf8,<svg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'><path d='M30 0L60 30L30 60L0 30Z' fill='none' stroke='%231a6b3c' stroke-width='0.5' opacity='0.08'/><circle cx='30' cy='30' r='8' fill='none' stroke='%23d4af37' stroke-width='0.3' opacity='0.12'/></svg>");
+  background-size: 40px 40px;
+}
+
+/* ───── Per-theme palettes ────────────────────────────────────────────────
+   Driven by `data-theme="..."` on any element (canvas root for the design,
+   /templates swatch wrappers for previews). Source: data/palettes.ts
+   PALETTES — kept in lockstep with that array; adding a theme requires
+   touching both files. */
+
+[data-theme="green"]         { --primary: #1a6b3c; --primary-light: #2a9d5c; --accent: #d4af37; }
+[data-theme="blue"]          { --primary: #1a5276; --primary-light: #2980b9; --accent: #d4af37; }
+[data-theme="purple"]        { --primary: #5c3b8b; --primary-light: #7d5cb8; --accent: #d4af37; }
+[data-theme="teal"]          { --primary: #0e6655; --primary-light: #16a085; --accent: #d4af37; }
+[data-theme="gold"]          { --primary: #8b6914; --primary-light: #b08a1a; --accent: #d4af37; }
+[data-theme="white-gold"]    { --primary: #ffffff; --primary-light: #f0f0f0; --accent: #d4af37; }
+[data-theme="white"]         { --primary: #ffffff; --primary-light: #f0f0f0; --accent: #e8d07a; }
+[data-theme="brown"]         { --primary: #6b4423; --primary-light: #8b5e3c; --accent: #b8864d; }
+[data-theme="white-minimal"] { --primary: #ffffff; --primary-light: #e5e5e5; --accent: #9aa0a6; }
+[data-theme="emerald"]       { --primary: #047857; --primary-light: #059669; --accent: #d4af37; }
+[data-theme="turquoise"]     { --primary: #0891b2; --primary-light: #06b6d4; --accent: #f59e0b; }
+[data-theme="crimson"]       { --primary: #991b1b; --primary-light: #b91c1c; --accent: #d4af37; }
+[data-theme="midnight"]      { --primary: #1e1b4b; --primary-light: #3730a3; --accent: #fbbf24; }
+[data-theme="rose-gold"]     { --primary: #9d174d; --primary-light: #be185d; --accent: #f4a38c; }
+[data-theme="forest"]        { --primary: #14532d; --primary-light: #15803d; --accent: #b8860b; }
+[data-theme="sand"]          { --primary: #92400e; --primary-light: #b45309; --accent: #d4af37; }
+[data-theme="burgundy"]      { --primary: #7f1d1d; --primary-light: #991b1b; --accent: #d4af37; }
+
+/* ───── Per-ratio aspect ratios ───────────────────────────────────────────
+   Driven by `data-ratio="..."` on the canvas root (set in DesignerCanvas).
+   These are static — Tailwind arbitrary values can't be runtime-dynamic, so
+   each ratio is a CSS rule. mm dimensions for print, px for social. */
+
+.canvas-frame[data-ratio="portrait"]     { aspect-ratio: 210 / 297; }
+.canvas-frame[data-ratio="landscape"]    { aspect-ratio: 297 / 210; }
+.canvas-frame[data-ratio="square"]       { aspect-ratio: 1 / 1;     }
+.canvas-frame[data-ratio="a3-portrait"]  { aspect-ratio: 297 / 420; }
+.canvas-frame[data-ratio="a3-landscape"] { aspect-ratio: 420 / 297; }
+.canvas-frame[data-ratio="a5-portrait"]  { aspect-ratio: 148 / 210; }
+.canvas-frame[data-ratio="instagram"]    { aspect-ratio: 1 / 1;     }
+.canvas-frame[data-ratio="story"]        { aspect-ratio: 9 / 16;    }
+.canvas-frame[data-ratio="twitter"]      { aspect-ratio: 3 / 1;     }

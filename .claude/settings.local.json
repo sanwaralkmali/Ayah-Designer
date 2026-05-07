@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git checkout:*)",
+      "Bash(git restore:*)",
+      "Bash(git stash:*)",
+      "Bash(git branch:*)",
+      "Bash(git --version)",
+      "Bash(gh repo *)",
+      "Bash(gh pr *)",
+      "Bash(ls:*)",
+      "Bash(dir:*)",
+      "Bash(wc:*)",
+      "Bash(file:*)"
+    ],
+    "deny": [],
+    "ask": [],
+    "additionalDirectories": [
+      "c:\\Users\\mtnsh\\.claude\\plans"
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+/* Print boundary — see ARCHITECTURE.md §2.3 for the four-rule rationale.
+   Single var-driven @page rule (no static fallback that could race the
+   dynamic injection — that was the legacy bug at verse.html:315 vs 1068-1073). */
+
+@page {
+  size: var(--print-w) var(--print-h);
+  margin: 0;
+}
+
+@media print {
+  /* Hide all non-printable surfaces (controls, asides). */
+  .no-print          { display: none !important; }
+
+  /* The canvas itself: clear screen-zoom transform, override the screen-only
+     max-width, and size to the printed page dimensions. The canvas-frame's
+     existing aspect-ratio rule still applies but is dominated by these
+     explicit width + height values. */
+  .canvas-frame {
+    transform: none !important;
+    max-width: none !important;
+    width:  var(--print-w) !important;
+    height: var(--print-h) !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Preserve gold/purple borders + photo backgrounds on print — Chrome
+     would otherwise strip them as ink-saving. R: legacy index.html:111-113.
+     Prefix first so older browsers honour the vendor form; standard wins on modern. */
+  .canvas-frame * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* The grid layouts in /verse and /cert pages collapse to a single column
+     when controls are hidden. Reset the grid so the canvas is centered. */
+  body, html {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+}

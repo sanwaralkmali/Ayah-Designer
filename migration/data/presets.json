@@ -1,0 +1,25 @@
+{
+  "$source": "Extracted verbatim from verse.html:967-981 (PRESETS).",
+  "$invariants": [
+    "Each preset combines: font, bg, theme, frame, ratio, corner.",
+    "Rebuild equivalent: 'templates' table in Supabase, seeded from this list.",
+    "Presets are matched both ways: applyPreset(id) sets controls; findMatchingPreset() detects when current state collapses back to a named preset."
+  ],
+  "presets": [
+    { "id": "heritage",            "nameAr": "المخطوط التراثي", "nameEn": "Heritage Manuscript", "font": "amiri",        "bg": "parchment",                   "theme": "gold",          "frame": "ornamental", "ratio": "portrait",  "corner": "classic" },
+    { "id": "mosque-panel",        "nameAr": "لوحة المسجد",      "nameEn": "Mosque Panel",        "font": "scheherazade", "bg": "dark-navy",                   "theme": "white-gold",    "frame": "geometric",  "ratio": "landscape", "corner": "islamic-star" },
+    { "id": "minimal-gold",        "nameAr": "ذهب مينيمال",      "nameEn": "Minimal Gold",        "font": "lateef",       "bg": "none",                        "theme": "gold",          "frame": "none",       "ratio": "square",    "corner": "none" },
+    { "id": "night-mihrab",        "nameAr": "محراب الليل",      "nameEn": "Night Mihrab",        "font": "amiri",        "bg": "backgrounds/background-1.jpg","theme": "white",         "frame": "ornamental", "ratio": "portrait",  "corner": "classic" },
+    { "id": "ottoman-tughra",      "nameAr": "طغراء عثمانية",    "nameEn": "Ottoman Tughra",      "font": "aref-ruqaa",   "bg": "cream",                       "theme": "brown",         "frame": "ornamental", "ratio": "portrait",  "corner": "rub-el-hizb" },
+    { "id": "modern-card",         "nameAr": "بطاقة حديثة",      "nameEn": "Modern Card",         "font": "noto-naskh",   "bg": "dark-solid",                  "theme": "white-minimal", "frame": "none",       "ratio": "square",    "corner": "none" },
+    { "id": "emerald-nights",      "nameAr": "أمسيات زمرّدية",   "nameEn": "Emerald Nights",      "font": "amiri",        "bg": "backgrounds/background-3.jpg","theme": "emerald",       "frame": "ornamental", "ratio": "portrait",  "corner": "rub-el-hizb" },
+    { "id": "desert-sand",         "nameAr": "رمال الصحراء",     "nameEn": "Desert Sand",         "font": "lateef",       "bg": "parchment",                   "theme": "sand",          "frame": "ornamental", "ratio": "portrait",  "corner": "ornament" },
+    { "id": "azure-mosque",        "nameAr": "مسجد سماوي",       "nameEn": "Azure Mosque",        "font": "scheherazade", "bg": "dark-navy",                   "theme": "turquoise",     "frame": "geometric",  "ratio": "landscape", "corner": "islamic-star" },
+    { "id": "ramadan-night",       "nameAr": "قنديل رمضان",      "nameEn": "Ramadan Lantern",     "font": "amiri",        "bg": "backgrounds/background-4.jpg","theme": "midnight",      "frame": "ornamental", "ratio": "portrait",  "corner": "mihrab" },
+    { "id": "persian-rose",        "nameAr": "وردة فارسية",      "nameEn": "Persian Rose",        "font": "el-messiri",   "bg": "cream",                       "theme": "rose-gold",     "frame": "ornamental", "ratio": "portrait",  "corner": "rosette" },
+    { "id": "kufic-modern",        "nameAr": "كوفي حديث",        "nameEn": "Kufic Modern",        "font": "reem-kufi",    "bg": "dark-solid",                  "theme": "forest",        "frame": "none",       "ratio": "instagram", "corner": "none" },
+    { "id": "burgundy-manuscript", "nameAr": "مخطوط نبيذي",      "nameEn": "Burgundy Manuscript", "font": "markazi",      "bg": "parchment",                   "theme": "burgundy",      "frame": "ornamental", "ratio": "portrait",  "corner": "colored-star" },
+    { "id": "story-poster",        "nameAr": "ستوري شاعري",      "nameEn": "Story Poster",        "font": "tajawal",      "bg": "backgrounds/background-2.jpg","theme": "white-gold",    "frame": "none",       "ratio": "story",     "corner": "none" }
+  ],
+  "$rebuildNote": "Presets that reference fonts marked $drop in font-stack.json (el-messiri, tajawal, reem-kufi, markazi-when-decorative) need their font swapped to a Quran-safe equivalent. See preserve-fix-drop.md → 'preset font remap'."
+}

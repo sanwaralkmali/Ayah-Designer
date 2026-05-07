@@ -1,0 +1,56 @@
+{
+  "$source": "Extracted verbatim from index.html:301-318 (legacy CERT_COPY).",
+  "$invariants": [
+    "Object.keys(male) === Object.keys(female) (six keys, exact set)",
+    "Six keys: placeholder, grant, participation, winner, dua, rankPrefix",
+    "Type-level enforcement: Record<'male' | 'female', { placeholder; grant; participation; winner; dua; rankPrefix }>",
+    "Build fails if either gender is missing a key — caught by tsc, not runtime"
+  ],
+  "$conjugationNotes": {
+    "male":   "طالب / مشاركته / تفوقه / تحقيقه / يجعله / به / دينه وأمته / الفائز",
+    "female": "طالبة / مشاركتها / تفوقها / تحقيقها / يجعلها / بها / دينها وأمتها / الفائزة",
+    "rule":   "Every sentence differs across genders. The engine enforces shape; the user (school) reviews conjugation correctness on each PR that touches this file."
+  },
+  "male": {
+    "placeholder":   "اسم الطالب",
+    "grant":         "يسر إدارة مدرسة توليب الدولية أن تمنح هذه الشهادة للطالب:",
+    "participation": "تقديراً لمشاركته الفاعلة والمتميزة في مسابقة حفظ القرآن الكريم للمرحلة الثانوية.",
+    "winner":        "تقديراً لتفوقه وإبداعه وتحقيقه مركزاً متقدماً في مسابقة حفظ القرآن الكريم للمرحلة الثانوية.",
+    "dua":           "سائلين المولى عز وجل أن يجعله من أهل القرآن الذين هم أهل الله وخاصته، وأن ينفع به دينه وأمته.",
+    "rankPrefix":    "الفائز بالمركز"
+  },
+  "female": {
+    "placeholder":   "اسم الطالبة",
+    "grant":         "يسر إدارة مدرسة توليب الدولية أن تمنح هذه الشهادة للطالبة:",
+    "participation": "تقديراً لمشاركتها الفاعلة والمتميزة في مسابقة حفظ القرآن الكريم للمرحلة الثانوية.",
+    "winner":        "تقديراً لتفوقها وإبداعها وتحقيقها مركزاً متقدماً في مسابقة حفظ القرآن الكريم للمرحلة الثانوية.",
+    "dua":           "سائلين المولى عز وجل أن يجعلها من أهل القرآن الذين هم أهل الله وخاصته، وأن ينفع بها دينها وأمتها.",
+    "rankPrefix":    "الفائزة بالمركز"
+  },
+  "$shared": {
+    "schoolNameAr":      "مدرسة توليب الدولية",
+    "competitionNameAr": "مسابقة القرآن الكريم السنوية",
+    "hadithAr":          "خَيرُكُم مَن تَعَلَّمَ القُرآنَ وَعَلَّمَهُ",
+    "hadithIntroAr":     "انطلاقاً من قوله ﷺ:",
+    "stampLine1Ar":      "اعتمد",
+    "stampLine2Ar":      "مدرسة توليب",
+    "supervisorLabelAr": "مشرف المسابقة",
+    "principalLabelAr":  "مدير المدرسة",
+    "dateLabelAr":       "بتاريخ:",
+    "levelLabelAr":      "عن المستوى:"
+  },
+  "$titles": {
+    "$invariant": "Title color is load-bearing — purple for participation, gold for first/second (legacy index.html:348/355).",
+    "participation": "شهـادة شكـر وتقديـر",
+    "winner":        "شهـادة تفـوق وحفـظ"
+  },
+  "$ranks": {
+    "first":  "الأول",
+    "second": "الثاني"
+  },
+  "$levels": [
+    { "value": "الأول",   "labelAr": "المستوى الأول"   },
+    { "value": "الثاني", "labelAr": "المستوى الثاني" },
+    { "value": "الثالث", "labelAr": "المستوى الثالث" }
+  ]
+}

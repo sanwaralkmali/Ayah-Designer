@@ -1,0 +1,54 @@
+{
+  "$source": "Extracted from verse.html:826-844 (FONT_STACK) and verse.html:10 (Google Fonts <link>).",
+  "$invariants": [
+    "Every key in 'verseFonts' must have a matching family in the loaded fonts manifest.",
+    "Loading 17 fonts is overkill for the rebuild — see $rebuildPlan below.",
+    "Every Quran-rendered font MUST support full tashkeel composition. Sans-serif fonts (Tajawal, Almarai, Changa, Kufam, Reem Kufi) are listed in the legacy but are NOT acceptable for the verse body in the rebuild — they break tashkeel positioning."
+  ],
+  "$rebuildPlan": {
+    "verseBody": [
+      "amiri-quran",
+      "amiri",
+      "scheherazade-new",
+      "noto-naskh-arabic",
+      "lateef"
+    ],
+    "footerAndCert": [
+      "cairo",
+      "aref-ruqaa"
+    ],
+    "rationale": "Five Quran-grade fonts cover every surface in the legacy outputs and the references. The other 12 are decorative and out of scope for sacred text."
+  },
+  "uiFonts": {
+    "$role": "Body / control panel / certificate header text",
+    "cairo":      { "family": "'Cairo', sans-serif",      "role": "primary UI / body / school header" },
+    "aref-ruqaa": { "family": "'Aref Ruqaa', serif",      "role": "certificate title + name display" },
+    "amiri":      { "family": "'Amiri', serif",           "role": "certificate hadith inline + bismillah on certificate" }
+  },
+  "verseFonts": {
+    "$role": "Available choices for the verse-card body text. Legacy 'leading' value is the JIT-tuned line-height (em multiple) baked into FONT_STACK.",
+    "amiri":        { "family": "'Amiri', serif",              "leading": 2.20, "role": "default", "quranSafe": true },
+    "scheherazade": { "family": "'Scheherazade New', serif",   "leading": 2.45, "quranSafe": true },
+    "reem-kufi":    { "family": "'Reem Kufi', sans-serif",     "leading": 1.70, "quranSafe": false, "$drop": "sans — breaks tashkeel" },
+    "aref-ruqaa":   { "family": "'Aref Ruqaa', serif",         "leading": 2.00, "quranSafe": false, "$drop": "decorative — not for verse body in rebuild" },
+    "lateef":       { "family": "'Lateef', serif",             "leading": 2.15, "quranSafe": true },
+    "noto-naskh":   { "family": "'Noto Naskh Arabic', serif",  "leading": 2.10, "quranSafe": true },
+    "el-messiri":   { "family": "'El Messiri', serif",         "leading": 1.95, "quranSafe": false, "$drop": "decorative" },
+    "tajawal":      { "family": "'Tajawal', sans-serif",       "leading": 1.85, "quranSafe": false, "$drop": "sans — breaks tashkeel" },
+    "markazi":      { "family": "'Markazi Text', serif",       "leading": 2.05, "quranSafe": true,  "$keep-optional": "decent fallback" },
+    "harmattan":    { "family": "'Harmattan', serif",          "leading": 1.95, "quranSafe": true,  "$keep-optional": "African mushaf style" },
+    "changa":       { "family": "'Changa', sans-serif",        "leading": 1.80, "quranSafe": false, "$drop": "sans" },
+    "nastaliq":     { "family": "'Noto Nastaliq Urdu', serif", "leading": 2.80, "quranSafe": false, "$drop": "Persian script — wrong tradition for school context" },
+    "rakkas":       { "family": "'Rakkas', serif",             "leading": 1.65, "quranSafe": false, "$drop": "display" },
+    "mirza":        { "family": "'Mirza', serif",              "leading": 2.10, "quranSafe": false, "$drop": "decorative" },
+    "almarai":      { "family": "'Almarai', sans-serif",       "leading": 1.75, "quranSafe": false, "$drop": "sans" },
+    "kufam":        { "family": "'Kufam', sans-serif",         "leading": 1.75, "quranSafe": false, "$drop": "sans" },
+    "jomhuria":     { "family": "'Jomhuria', serif",           "leading": 1.50, "quranSafe": false, "$drop": "display only" }
+  },
+  "$selfHosting": {
+    "$rule": "All fonts MUST be loaded via next/font/google with display:'swap' and the Arabic subset. Zero runtime <link> to fonts.googleapis.com (legacy verse.html:10 must not survive).",
+    "rebuildKeep": ["amiri", "amiri-quran", "scheherazade-new", "noto-naskh-arabic", "lateef", "cairo", "aref-ruqaa"],
+    "addNew":     ["amiri-quran"],
+    "rebuildDrop": ["el-messiri", "tajawal", "changa", "nastaliq", "rakkas", "mirza", "almarai", "kufam", "jomhuria", "reem-kufi"]
+  }
+}

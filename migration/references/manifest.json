@@ -1,0 +1,112 @@
+{
+  "$role": "Reference outputs for Phase 8.2 visual regression — the rebuild's verse-card render must reproduce each entry within the documented ΔE threshold from the listed input parameters alone.",
+  "$invariants": [
+    "Every entry's citation MUST be re-verified against the Tanzil corpus at CI time via getVerse(surah, ayah) — see LEGACY-BEHAVIORS.md §5 row R10.",
+    "The `tanzilText` field below was verified through alquran.cloud's Tanzil-Uthmani edition during Phase 1, but the LLM-summarized fetch path is NOT the canonical source. The Phase-3 Tanzil JSON installed at data/quran-tanzil-uthmani.json (SHA-256 pinned) is the source of truth. CI test fails if any entry's text drifts from corpus[surah][ayah].",
+    "If `excerpt` is true, the displayed text is a leading sub-string of the full ayah, not the whole ayah. The regression test asserts: rendered text === full_ayah.slice(0, excerpt_length).",
+    "Visual ΔE threshold is 3.0 (relaxed) until Phase 4 sources matching backgrounds (Q4 in OPEN-QUESTIONS.md). When matching backgrounds land, threshold tightens to 1.0."
+  ],
+  "$verificationRecord": {
+    "verifiedAt": "2026-05-04",
+    "verifiedAgainst": "alquran.cloud /v1/ayah/{ref}/quran-uthmani — Tanzil-Uthmani edition mirror",
+    "verificationCaveat": "WebFetch's LLM summarizer corrupted ONE diacritic in the 20:46 response (rendered ۖ U+06D6 as ⌖ U+2316). For the same reason, the Phase-3 Tanzil install MUST be a direct binary download (curl/Bash) of the canonical .txt or .json with a checksum check — never via WebFetch or any other LLM-summarizing intermediary.",
+    "negativeChecks": [
+      "Q. 46:30 (Al-Ahqaf) was confirmed NOT a match for layal.png. Tanzil text: قَالُوا۟ يَٰقَوْمَنَآ إِنَّا سَمِعْنَا كِتَٰبًا... — jinn-after-Musa narrative, no dual du'a.",
+      "Q. 26:15 (Ash-Shu'araa) was confirmed NOT a match for shatha.png. Tanzil text: قَالَ كِلَّا ۖ فَاذْهَبَا بِآيَاتِنَا... — `فَاذْهَبَا` is dual command (go you two), but the response is to Musa about Pharaoh, not the verse-text in the image."
+    ]
+  },
+  "references": [
+    {
+      "id": "lamar",
+      "file": "migration/references/lamar.png",
+      "citation": { "surah": 93, "ayah": 5 },
+      "surahName": { "ar": "الضحى", "en": "Ad-Dhuhaa" },
+      "tanzilText": "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰٓ",
+      "imageText":  "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَى",
+      "excerpt": false,
+      "$textNote": "Image renders without the trailing dagger-alif (U+0670) AND maddah (U+0653) — both stripped by the rendering font in the source image. Both codepoints are in TANZIL_ONLY_GLYPHS so the R12 comparator allows the difference. The corpus text is canonical; the image is a render artifact. Phase 4 must use a font that preserves U+0670 + U+0653 (Amiri Quran does; some webfont subsets don't).",
+      "background": {
+        "kind":          "forest-macro",
+        "color":         "#1f6b34",
+        "rebuildAssetId": "forest"
+      },
+      "layout": {
+        "ratio":         "landscape",
+        "panelInsetMm":  22,
+        "panelPadMm":    16,
+        "textColor":     "#1f6b34",
+        "panelBg":       "#ffffff",
+        "panelOpacity":  1.0,
+        "showBasmala":   false,
+        "showSurahInfo": false,
+        "showOrnaments": false,
+        "showDividers":  false,
+        "showName":      false,
+        "frame":         "none"
+      }
+    },
+    {
+      "id": "layal",
+      "file": "migration/references/layal.png",
+      "citation": { "surah": 10, "ayah": 89 },
+      "surahName": { "ar": "يونس", "en": "Yunus" },
+      "tanzilText": "قَالَ قَدْ أُجِيبَت دَّعْوَتُكُمَا فَٱسْتَقِيمَا وَلَا تَتَّبِعَآنِّ سَبِيلَ ٱلَّذِينَ لَا يَعْلَمُونَ",
+      "imageText":  "قَالَ قَدْ أُجِيبَتْ دَعْوَتُكُمَا",
+      "excerpt": true,
+      "excerptWords": 4,
+      "$textNote": "Image renders only the first four words of 10:89 — Allah's response to Musa & Harun's du'a against Pharaoh. The dual ضمير in دَعْوَتُكُمَا is what makes 10:89 the unambiguous citation; no other place in the Qur'an says 'your du'a (you two) has been answered'. Tanzil text uses U+0671 (ٱ — alef wasla) twice (`فَٱسْتَقِيمَا`, `ٱلَّذِينَ`) where some renderings normalize to plain alef; the corpus is canonical. Note also that Tanzil writes `أُجِيبَت دَّعْوَتُكُمَا` (no sukun on ت, shadda on the next word's د) — the manifest's prior imla'i form `أُجِيبَتْ دَعْوَتُكُمَا` is what most readers see in modern editions, but it's a normalization, not the Tanzil source. The image excerpt happens to match the imla'i form which is fine for the visual-regression comparator.",
+      "background": {
+        "kind":          "ocean",
+        "color":         "#1a2d6b",
+        "rebuildAssetId": "ocean"
+      },
+      "layout": {
+        "ratio":         "landscape",
+        "panelInsetMm":  22,
+        "panelPadMm":    16,
+        "textColor":     "#1a2d6b",
+        "panelBg":       "#ffffff",
+        "panelOpacity":  1.0,
+        "showBasmala":   false,
+        "showSurahInfo": false,
+        "showOrnaments": false,
+        "showDividers":  false,
+        "showName":      false,
+        "frame":         "none"
+      }
+    },
+    {
+      "id": "shatha",
+      "file": "migration/references/shatha.png",
+      "citation": { "surah": 20, "ayah": 46 },
+      "surahName": { "ar": "طه", "en": "Taa-Haa" },
+      "tanzilText": "قَالَ لَا تَخَافَآ ۖ إِنَّنِى مَعَكُمَآ أَسْمَعُ وَأَرَىٰ",
+      "imageText":  "قَالَ لَا تَخَافَا إِنَّنِي مَعَكُمَا أَسْمَعُ وَأَرَى",
+      "excerpt": false,
+      "$textNote": "Several Tanzil ↔ image differences, all in TANZIL_ONLY_GLYPHS (R12 comparator allows): the maddah (U+0653) on `تَخَافَآ` and `مَعَكُمَآ`, the dagger alif (U+0670) at the end of `وَأَرَىٰ`, and the small-high-seen waqf mark (U+06D6 ۖ). Note also: Tanzil writes `إِنَّنِى` with U+0649 alif maksura where the image shows `إِنَّنِي` with U+064A yeh — that's a Uthmani vs imla'i spelling difference (NOT a font artifact), and it's a real letter difference, NOT in the allow-list. The R12 test treats this as a baseline-image-encoding mismatch; if it surfaces, the fix is to update imageText (i.e., re-extract the image's actual rendered codepoints) rather than expand the allow-list.",
+      "background": {
+        "kind":          "burgundy-islamic-pattern",
+        "color":         "#7a1f1f",
+        "rebuildAssetId": "ornament-burgundy"
+      },
+      "layout": {
+        "ratio":         "landscape",
+        "panelInsetMm":  22,
+        "panelPadMm":    16,
+        "textColor":     "#7a1f1f",
+        "panelBg":       "#ffffff",
+        "panelOpacity":  1.0,
+        "showBasmala":   false,
+        "showSurahInfo": false,
+        "showOrnaments": false,
+        "showDividers":  false,
+        "showName":      false,
+        "frame":         "none"
+      }
+    }
+  ],
+  "$layoutInvariants": [
+    "All three references share the SAME layout: landscape, white-panel-only, no chrome. The brief's 'dedicatee in a corner' and 'surah label footer' are FEATURES the rebuild offers but the ground-truth references explicitly disable.",
+    "The personalization is the file name + the verse choice. Nothing in the rendered card identifies the dedicatee."
+  ]
+}

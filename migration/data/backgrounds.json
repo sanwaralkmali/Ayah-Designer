@@ -1,0 +1,164 @@
+{
+  "$source": "Synthesised from verse.html:582-587 (bgSelect <option>) + the three reference outputs (lamar.png / layal.png / shatha.png).",
+  "$invariants": [
+    "Every entry's `src` MUST resolve at build time via fs.access — failed access fails the build (kills the legacy index.html broken-image class of bug).",
+    "paletteHints are the per-background color tunings demonstrated in the reference outputs. They drive the verse text color, panel opacity, and inset on a chosen background."
+  ],
+  "$paletteHintsShape": {
+    "textColor":         "primary verse-text color over the white inset panel",
+    "textColorOnDark":   "verse-text color when the user toggles a darker variant",
+    "panelBg":           "rgba — the white inset panel background. Drop alpha if pure white.",
+    "panelOpacity":      "0..1 — multiplier on panelBg alpha; UI slider clamps 0.85..1.0",
+    "panelInsetMm":      "mm — distance from canvas edge to panel edge (uniform horiz padding ≈ inset; vert ≈ 1.4× inset for landscape)",
+    "panelPaddingMm":    "mm — internal padding of the panel around the verse"
+  },
+  "solidBackgrounds": [
+    { "id": "none",       "nameAr": "بدون خلفية (كلاسيكي)", "kind": "pattern",  "$note": "SVG diamond+circle pattern — see verse.html:99-106" },
+    { "id": "parchment",  "nameAr": "ورق قديم",              "kind": "solid",    "color": "#f4e4bc", "$radialGradients": ["top-left rgba(255,255,255,0.35)", "bottom-right rgba(160,120,60,0.18)"] },
+    { "id": "cream",      "nameAr": "كريمي",                 "kind": "solid",    "color": "#faf3e0" },
+    { "id": "dark-navy",  "nameAr": "كحلي داكن",             "kind": "solid",    "color": "#0d1b2a" },
+    { "id": "dark-solid", "nameAr": "أسود صافي",             "kind": "solid",    "color": "#1a1a1a" }
+  ],
+  "photoBackgrounds": [
+    {
+      "id": "background-1",
+      "src": "backgrounds/background-1.jpg",
+      "nameAr": "سماء وهلال",
+      "nameEn": "Sky and crescent",
+      "kind": "night-sky",
+      "paletteHints": {
+        "textColor":      "#ffffff",
+        "panelBg":        "#ffffff",
+        "panelOpacity":   0.92,
+        "panelInsetMm":   18,
+        "panelPaddingMm": 14
+      }
+    },
+    {
+      "id": "background-2",
+      "src": "backgrounds/background-2.jpg",
+      "nameAr": "درب التبانة",
+      "nameEn": "Milky Way",
+      "kind": "night-sky",
+      "paletteHints": {
+        "textColor":      "#ffffff",
+        "panelBg":        "#ffffff",
+        "panelOpacity":   0.92,
+        "panelInsetMm":   18,
+        "panelPaddingMm": 14
+      }
+    },
+    {
+      "id": "background-3",
+      "src": "backgrounds/background-3.jpg",
+      "nameAr": "ليل وأشجار",
+      "nameEn": "Night and trees",
+      "kind": "night-landscape",
+      "paletteHints": {
+        "textColor":      "#1f6b34",
+        "panelBg":        "#ffffff",
+        "panelOpacity":   1.0,
+        "panelInsetMm":   18,
+        "panelPaddingMm": 14
+      }
+    },
+    {
+      "id": "background-4",
+      "src": "backgrounds/background-4.jpg",
+      "nameAr": "نجوم وجبال",
+      "nameEn": "Stars and mountains",
+      "kind": "night-landscape",
+      "paletteHints": {
+        "textColor":      "#ffffff",
+        "panelBg":        "#ffffff",
+        "panelOpacity":   0.92,
+        "panelInsetMm":   18,
+        "panelPaddingMm": 14
+      }
+    },
+    {
+      "id": "background-5",
+      "src": "backgrounds/background-5.jpg",
+      "nameAr": "جبل وغابة",
+      "nameEn": "Mountain and forest",
+      "kind": "landscape",
+      "paletteHints": {
+        "textColor":      "#1f6b34",
+        "panelBg":        "#ffffff",
+        "panelOpacity":   1.0,
+        "panelInsetMm":   18,
+        "panelPaddingMm": 14
+      }
+    }
+  ],
+  "$referenceTunedBackgrounds": {
+    "$role": "These three are seeded from the reference outputs (lamar / layal / shatha). They are the visual ground truth for Phase 8 visual regression.",
+    "forest": {
+      "$reference": "lamar.png",
+      "src":        "backgrounds/forest.jpg",
+      "$note":      "ASSET MISSING — repo currently has only background-1..5.jpg. Either crop background-3 or background-5, or source a dedicated forest macro at A4-landscape resolution.",
+      "paletteHints": {
+        "textColor":      "#1f6b34",
+        "panelBg":        "#ffffff",
+        "panelOpacity":   1.0,
+        "panelInsetMm":   22,
+        "panelPaddingMm": 16
+      }
+    },
+    "ocean": {
+      "$reference": "layal.png",
+      "src":        "backgrounds/ocean.jpg",
+      "$note":      "ASSET MISSING — needs sourcing.",
+      "paletteHints": {
+        "textColor":      "#1a2d6b",
+        "panelBg":        "#ffffff",
+        "panelOpacity":   1.0,
+        "panelInsetMm":   22,
+        "panelPaddingMm": 16
+      }
+    },
+    "ornament-burgundy": {
+      "$reference": "shatha.png",
+      "src":        "backgrounds/ornament-burgundy.jpg",
+      "$note":      "ASSET MISSING — Islamic geometric pattern, burgundy ground.",
+      "paletteHints": {
+        "textColor":      "#7a1f1f",
+        "panelBg":        "#ffffff",
+        "panelOpacity":   1.0,
+        "panelInsetMm":   22,
+        "panelPaddingMm": 16
+      }
+    }
+  },
+  "cornerOrnaments": {
+    "$source": "verse.html:155-165 ([data-corner=...] selectors).",
+    "options": [
+      { "id": "classic",      "nameAr": "كلاسيكي (افتراضي)", "src": "$dataUri", "$note": "SVG L-shape, hard-coded — see verse.html:145" },
+      { "id": "ornament",     "nameAr": "زخرفة",              "src": "icons/ornament.png" },
+      { "id": "colored-star", "nameAr": "نجمة ملوّنة",       "src": "icons/colored pattern.png" },
+      { "id": "outline-star", "nameAr": "نجمة مفرغة",        "src": "icons/pattern.png" },
+      { "id": "rosette",      "nameAr": "وردة هندسية",       "src": "icons/pattern 3.png" },
+      { "id": "gold-star",    "nameAr": "نجمة ذهبية",        "src": "icons/pattern 4.png" },
+      { "id": "islamic-star", "nameAr": "نجمة إسلامية",      "src": "icons/islamic-pattern.png" },
+      { "id": "bismillah",    "nameAr": "بسملة",             "src": "icons/bismillah.png" },
+      { "id": "rub-el-hizb",  "nameAr": "ربع الحزب",         "src": "icons/rub-el-hizb.png" },
+      { "id": "mihrab",       "nameAr": "محراب",             "src": "icons/pattern 5.png" },
+      { "id": "none",         "nameAr": "بدون",               "src": null }
+    ]
+  },
+  "ratios": {
+    "$source": "verse.html:85-96 + 1050-1059 (CSS [data-ratio=...] + dynamic @page).",
+    "$rule":   "mm for printable surfaces, px for social ratios. Both go through the same designer canvas — only the dimensions change.",
+    "options": [
+      { "id": "portrait",     "nameAr": "طولي A4",        "wMm": 210,  "hMm": 297,  "kind": "print" },
+      { "id": "landscape",    "nameAr": "عرضي A4",        "wMm": 297,  "hMm": 210,  "kind": "print" },
+      { "id": "square",       "nameAr": "مربّع A4",       "wMm": 210,  "hMm": 210,  "kind": "print" },
+      { "id": "a3-portrait",  "nameAr": "بوستر طولي A3",  "wMm": 297,  "hMm": 420,  "kind": "print" },
+      { "id": "a3-landscape", "nameAr": "بوستر عرضي A3",  "wMm": 420,  "hMm": 297,  "kind": "print" },
+      { "id": "a5-portrait",  "nameAr": "صغير A5",         "wMm": 148,  "hMm": 210,  "kind": "print" },
+      { "id": "instagram",    "nameAr": "إنستجرام (1:1)",  "wPx": 1080, "hPx": 1080, "kind": "social" },
+      { "id": "story",        "nameAr": "ستوري (9:16)",    "wPx": 1080, "hPx": 1920, "kind": "social" },
+      { "id": "twitter",      "nameAr": "تويتر / X (3:1)", "wPx": 1500, "hPx": 500,  "kind": "social" }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$source": "Extracted from verse.html:336-353 (data-theme= rules).",
+  "$invariants": [
+    "Each palette resolves three CSS vars: --primary, --primary-light, --accent.",
+    "Switched at runtime via [data-theme=\"...\"] on #pageDisplay (legacy verse.html:751).",
+    "When the rebuild adopts background-tuned palettes (per the references), this list collapses into a default + the per-background paletteHints. See backgrounds.json."
+  ],
+  "themes": [
+    { "id": "green",         "nameAr": "أخضر (كلاسيكي)", "primary": "#1a6b3c", "primaryLight": "#2a9d5c", "accent": "#d4af37", "$role": "default — verse.html boots with this" },
+    { "id": "blue",          "nameAr": "أزرق",            "primary": "#1a5276", "primaryLight": "#2980b9", "accent": "#d4af37" },
+    { "id": "purple",        "nameAr": "بنفسجي",         "primary": "#5c3b8b", "primaryLight": "#7d5cb8", "accent": "#d4af37", "$note": "matches certificate --tulip-purple" },
+    { "id": "teal",          "nameAr": "أخضر مائي",      "primary": "#0e6655", "primaryLight": "#16a085", "accent": "#d4af37" },
+    { "id": "gold",          "nameAr": "ذهبي",            "primary": "#8b6914", "primaryLight": "#b08a1a", "accent": "#d4af37" },
+    { "id": "white-gold",    "nameAr": "أبيض وذهبي",    "primary": "#ffffff", "primaryLight": "#f0f0f0", "accent": "#d4af37" },
+    { "id": "white",         "nameAr": "أبيض دافئ",      "primary": "#ffffff", "primaryLight": "#f0f0f0", "accent": "#e8d07a" },
+    { "id": "brown",         "nameAr": "بُنّي",          "primary": "#6b4423", "primaryLight": "#8b5e3c", "accent": "#b8864d" },
+    { "id": "white-minimal", "nameAr": "أبيض مينيمال",   "primary": "#ffffff", "primaryLight": "#e5e5e5", "accent": "#9aa0a6" },
+    { "id": "emerald",       "nameAr": "زمرّدي",         "primary": "#047857", "primaryLight": "#059669", "accent": "#d4af37" },
+    { "id": "turquoise",     "nameAr": "فيروزي",         "primary": "#0891b2", "primaryLight": "#06b6d4", "accent": "#f59e0b" },
+    { "id": "crimson",       "nameAr": "قرمزي",          "primary": "#991b1b", "primaryLight": "#b91c1c", "accent": "#d4af37" },
+    { "id": "midnight",      "nameAr": "ليلي عميق",      "primary": "#1e1b4b", "primaryLight": "#3730a3", "accent": "#fbbf24" },
+    { "id": "rose-gold",     "nameAr": "ذهبي وردي",      "primary": "#9d174d", "primaryLight": "#be185d", "accent": "#f4a38c" },
+    { "id": "forest",        "nameAr": "غابة داكنة",     "primary": "#14532d", "primaryLight": "#15803d", "accent": "#b8860b", "$note": "closest match to lamar.png reference" },
+    { "id": "sand",          "nameAr": "رمال الصحراء",   "primary": "#92400e", "primaryLight": "#b45309", "accent": "#d4af37" },
+    { "id": "burgundy",      "nameAr": "نبيذي",          "primary": "#7f1d1d", "primaryLight": "#991b1b", "accent": "#d4af37", "$note": "closest match to shatha.png reference" }
+  ],
+  "certificate": {
+    "$source": "Extracted from index.html:11-16 (:root vars).",
+    "tulipPurple": "#5c3b8b",
+    "tulipBlue":   "#2396d8",
+    "gold":        "#d4af37",
+    "darkGold":    "#aa8c2c"
+  },
+  "$darkModeNote": {
+    "$role": "Documents the LEGACY heuristic that has been DROPPED in the rebuild. Kept here as a deletion record so the next reader understands why dark-mode is not auto-derived.",
+    "legacySource": "verse.html:1459-1461 — `darkBgs = ['dark-navy', 'dark-solid']; isDarkMode = darkBgs.includes(bgVal) || bgVal.startsWith('backgrounds/')` then set `data-mode='dark'`.",
+    "whyDropped": "The reference outputs (lamar / layal / shatha) all use light panels with colored text on photo backgrounds — the OPPOSITE of the legacy heuristic. The heuristic predicts the wrong default for the rebuild's primary use case.",
+    "rebuildBehavior": "Dark mode is a per-design boolean toggle in the designer state, not a per-background default. Backgrounds carry `paletteHints` (see backgrounds.json) that drive text color and panel opacity at the design level, not at the canvas-mode level."
+  }
+}
