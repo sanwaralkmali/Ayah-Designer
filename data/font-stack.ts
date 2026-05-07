@@ -22,7 +22,10 @@ export type FontId =
   | 'vazirmatn'
   | 'harmattan'
   | 'lalezar'
-  | 'gulzar';
+  | 'gulzar'
+  | 'aref-ruqaa-ink'
+  | 'ibm-plex'
+  | 'reem-kufi-ink';
 
 export type FontMeta = {
   id:        FontId;
@@ -63,6 +66,11 @@ export const FONT_STACK: ReadonlyArray<FontMeta> = [
   { id: 'lalezar',       family: 'Lalezar',            cssVar: '--font-lalezar',       leading: 1.80, quranSafe: false, role: 'decorative' },
   { id: 'noto-kufi',     family: 'Noto Kufi Arabic',   cssVar: '--font-noto-kufi',     leading: 1.70, quranSafe: false, role: 'ui'          },
   { id: 'vazirmatn',     family: 'Vazirmatn',          cssVar: '--font-vazirmatn',     leading: 1.60, quranSafe: false, role: 'ui'          },
+
+  // User-curated additions.
+  { id: 'aref-ruqaa-ink', family: 'Aref Ruqaa Ink',     cssVar: '--font-aref-ruqaa-ink', leading: 2.00, quranSafe: false, role: 'decorative' },
+  { id: 'reem-kufi-ink',  family: 'Reem Kufi Ink',      cssVar: '--font-reem-kufi-ink',  leading: 1.70, quranSafe: false, role: 'decorative' },
+  { id: 'ibm-plex',       family: 'IBM Plex Sans Arabic', cssVar: '--font-ibm-plex',     leading: 1.60, quranSafe: false, role: 'ui'         },
 ];
 
 export const VERSE_BODY_FONTS = FONT_STACK.filter((f) => f.role === 'verse-body');

@@ -45,6 +45,14 @@ export type FrameId = PanelShapeId;
 // texture to busy or plain photo backgrounds.
 export type BgPatternId = 'none' | 'diamonds' | 'dots' | 'weave' | 'arabesque';
 
+// Where the rendered verse text comes from:
+//   • 'corpus' (default) — server fetches the verse from the Tanzil JSON
+//     using state.surah + state.ayahFrom..ayahTo. The original R5 invariant.
+//   • 'manual' — user types or pastes their own text into a textarea. The
+//     surah/ayah numbers still drive the citation label (when surahInfo
+//     is on) but no longer drive the rendered verse content.
+export type VerseSource = 'corpus' | 'manual';
+
 export type VerseFontStyle = 'normal' | 'italic';
 export type VerseShadowId  = 'none' | 'soft' | 'crisp' | 'gold-foil';
 
@@ -53,6 +61,11 @@ export type VerseState = {
   surah:    number;            // 1..114
   ayahFrom: number;
   ayahTo:   number;            // ayahTo >= ayahFrom; clamped to surah length by validator
+  // Verse-text source — corpus (server-fetched from Tanzil JSON, R5) or
+  // manual (user-typed). When 'manual', VerseDesigner falls back to
+  // state.manualVerseText instead of the server-fetched verseText prop.
+  verseSource:     VerseSource;
+  manualVerseText: string;
   bg:       string;            // BackgroundId — loose typed for legacy interop
   font:     FontId;
   color:    string;            // hex without '#' for URL compactness
@@ -150,6 +163,8 @@ const INITIAL: VerseState = {
   surah:    1,
   ayahFrom: 1,
   ayahTo:   1,
+  verseSource:     'corpus',
+  manualVerseText: '',
   bg:       'none',
   font:     'amiri',
   color:    '1a6b3c',

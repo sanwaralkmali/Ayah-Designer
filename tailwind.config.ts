@@ -31,6 +31,9 @@ const config: Config = {
     'font-harmattan',
     'font-lalezar',
     'font-gulzar',
+    'font-aref-ink',
+    'font-ibm-plex',
+    'font-reem-kufi-ink',
     // Frame-stroke arbitrary classes — JIT extraction can miss
     // `ring-[length:var(--…)]` tokens embedded in cn() calls.
     'ring-[length:var(--frame-stroke,2px)]',
@@ -68,6 +71,10 @@ const config: Config = {
         harmattan:      ['var(--font-harmattan)',     'serif'],
         lalezar:        ['var(--font-lalezar)',       'serif'],
         gulzar:         ['var(--font-gulzar)',        'serif'],
+        // User-curated additions (Google Fonts copy-import)
+        'aref-ink':     ['var(--font-aref-ruqaa-ink)', 'serif'],
+        'ibm-plex':     ['var(--font-ibm-plex)',       'system-ui', 'sans-serif'],
+        'reem-kufi-ink':['var(--font-reem-kufi-ink)',  'system-ui', 'sans-serif'],
       },
       colors: {
         // School palette (legacy index.html:11-16).

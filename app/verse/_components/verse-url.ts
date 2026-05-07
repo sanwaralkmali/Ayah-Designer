@@ -19,6 +19,7 @@ const FONT_IDS:   ReadonlyArray<FontId>   = [
   'reem-kufi', 'tajawal', 'markazi', 'el-messiri', 'mirza',
   'katibeh', 'noto-kufi', 'noto-nastaliq', 'rakkas', 'vazirmatn',
   'harmattan', 'lalezar', 'gulzar',
+  'aref-ruqaa-ink', 'ibm-plex', 'reem-kufi-ink',
 ];
 const FRAME_IDS:  ReadonlyArray<PanelShapeId> = [
   'cartouche', 'tablet', 'mihrab', 'octagonal', 'scalloped', 'quatrefoil',
@@ -63,6 +64,17 @@ export function serializeVerse(s: VerseState): URLSearchParams {
   setIfNonDefault(p, 'surah',    s.surah,    VERSE_INITIAL.surah);
   setIfNonDefault(p, 'from',     s.ayahFrom, VERSE_INITIAL.ayahFrom);
   setIfNonDefault(p, 'to',       s.ayahTo,   VERSE_INITIAL.ayahTo);
+
+  // Verse-source toggle. When 'manual', the user-typed text rides along in
+  // ?text=. Length is capped at 1500 chars so a particularly long passage
+  // doesn't blow past common URL limits (Chrome safe ~32 KB, but we stay
+  // conservative since this URL also carries 25+ other params).
+  if (s.verseSource === 'manual') {
+    p.set('src', 'manual');
+    if (s.manualVerseText) {
+      p.set('text', s.manualVerseText.slice(0, 1500));
+    }
+  }
 
   // Design — bg now round-trips even for custom uploads (`upload-<uuid>`).
   // IndexedDB persistence (lib/uploads/idb.ts) means the same browser can
@@ -141,6 +153,13 @@ function pickEnum<T extends string>(v: string | null, allowed: ReadonlyArray<T>)
 
 export function parseVerse(p: URLSearchParams): Partial<VerseState> {
   const out: Partial<VerseState> = {};
+
+  // Verse-source toggle. Presence of ?src=manual flips the source; ?text=
+  // populates the manual text. Both fields can independently appear in
+  // either mode (someone might be in manual mode with empty text).
+  if (p.get('src') === 'manual') out.verseSource = 'manual';
+  const text = p.get('text');
+  if (text !== null) out.manualVerseText = text.slice(0, 1500);
 
   // Citation — surah validated against 1..114; ayah ranges validated against the surah's ayah count
   const surah = pickInt(p.get('surah'), 1, 114);

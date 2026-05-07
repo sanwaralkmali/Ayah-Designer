@@ -34,6 +34,9 @@ import {
   Harmattan,
   Lalezar,
   Gulzar,
+  Aref_Ruqaa_Ink,
+  IBM_Plex_Sans_Arabic,
+  Reem_Kufi_Ink,
 } from 'next/font/google';
 
 export const cairo = Cairo({
@@ -186,4 +189,31 @@ export const gulzar = Gulzar({
   weight:  ['400'],
   display: 'swap',
   variable: '--font-gulzar',
+});
+
+// User-curated additions (Google Fonts copy-import).
+//   • Aref Ruqaa Ink      — ink-style sibling of Aref Ruqaa; bolder ornamental
+//                           strokes. 400 + 700 only on Google Fonts.
+//   • IBM Plex Sans Arabic — modern multi-weight sans; pin to a focused
+//                           subset (400 / 500 / 700) so the bundle stays small.
+//   • Reem Kufi Ink       — ink variant of Reem Kufi (Kufic display); 400 only.
+export const arefRuqaaInk = Aref_Ruqaa_Ink({
+  subsets: ['arabic'],
+  weight:  ['400', '700'],
+  display: 'swap',
+  variable: '--font-aref-ruqaa-ink',
+});
+
+export const ibmPlex = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic'],
+  weight:  ['400', '500', '700'],
+  display: 'swap',
+  variable: '--font-ibm-plex',
+});
+
+export const reemKufiInk = Reem_Kufi_Ink({
+  subsets: ['arabic'],
+  weight:  ['400'],
+  display: 'swap',
+  variable: '--font-reem-kufi-ink',
 });

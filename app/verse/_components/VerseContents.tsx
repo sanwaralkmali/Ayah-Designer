@@ -53,6 +53,10 @@ const FONT_CLASS_BY_ID: Record<VerseState['font'], string> = {
   harmattan:       'font-harmattan',
   lalezar:         'font-lalezar',
   gulzar:          'font-gulzar',
+  // User-curated additions
+  'aref-ruqaa-ink': 'font-aref-ink',
+  'ibm-plex':       'font-ibm-plex',
+  'reem-kufi-ink':  'font-reem-kufi-ink',
 };
 
 // ─── Corner-ornament overlay ──────────────────────────────────────────────

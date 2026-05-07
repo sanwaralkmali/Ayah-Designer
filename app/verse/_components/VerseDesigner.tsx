@@ -135,10 +135,18 @@ export default function VerseDesigner({ verseText }: Props) {
     customBgUrl,
   ]);
 
+  // Effective verse text: in 'corpus' mode use the server-fetched prop;
+  // in 'manual' mode use the user-typed string. Empty manual text falls
+  // back to a single em-dash so the canvas isn't visually empty.
+  const effectiveVerseText =
+    state.verseSource === 'manual'
+      ? state.manualVerseText
+      : verseText;
+
   return (
     <main className="min-h-screen bg-gray-100 grid grid-cols-1 lg:grid-cols-[1fr_360px]">
       <div className="px-4 py-8 lg:py-12 flex items-start justify-center overflow-x-hidden">
-        <DesignerCanvas artifact="verse" state={state} verseText={verseText} />
+        <DesignerCanvas artifact="verse" state={state} verseText={effectiveVerseText} />
       </div>
       <aside className="no-print bg-white border-r border-gray-200 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
         <VerseControls />

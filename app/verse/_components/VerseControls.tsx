@@ -16,6 +16,7 @@ import { PHOTO_BACKGROUNDS, SOLID_BACKGROUNDS, RATIOS, CORNER_ORNAMENTS } from '
 import { PALETTES } from '@/data/palettes';
 import { FONT_STACK } from '@/data/font-stack';
 import { enDigitsToAr } from '@/lib/arabic-digits';
+import { extractAyahMarkers } from '@/lib/ayah-markers';
 import { getUpload, isUploadId } from '@/lib/uploads/custom-bg-registry';
 import { saveDesign } from '@/lib/saved-designs/store';
 import { serializeVerse } from './verse-url';
@@ -180,8 +181,97 @@ export default function VerseControls() {
       <fieldset className="space-y-3">
         <legend className="font-aref text-base text-tulip-purple mb-2">الآية</legend>
 
+        {/* Mode toggle — corpus (server-fetched from Tanzil) vs manual
+            (user-typed). Two-branch JSX with hardcoded aria-pressed values
+            so the jsx-a11y analyzer can statically verify them. */}
+        <div className="flex border border-gray-200 rounded overflow-hidden text-xs">
+          {s.verseSource === 'corpus' ? (
+            <>
+              <button
+                type="button"
+                onClick={() => set({ verseSource: 'corpus' })}
+                aria-pressed="true"
+                className="flex-1 py-1.5 bg-tulip-purple text-white font-semibold"
+              >
+                من المصحف
+              </button>
+              <button
+                type="button"
+                onClick={() => set({ verseSource: 'manual' })}
+                aria-pressed="false"
+                className="flex-1 py-1.5 bg-white text-gray-700 hover:bg-gray-50 border-r border-gray-200"
+              >
+                إدخال يدوي
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => set({ verseSource: 'corpus' })}
+                aria-pressed="false"
+                className="flex-1 py-1.5 bg-white text-gray-700 hover:bg-gray-50"
+              >
+                من المصحف
+              </button>
+              <button
+                type="button"
+                onClick={() => set({ verseSource: 'manual' })}
+                aria-pressed="true"
+                className="flex-1 py-1.5 bg-tulip-purple text-white font-semibold border-r border-gray-200"
+              >
+                إدخال يدوي
+              </button>
+            </>
+          )}
+        </div>
+
+        {s.verseSource === 'manual' && (
+          <div>
+            <label className="block">
+              <span className="block text-sm font-semibold text-gray-700 mb-1">نصّ الآية</span>
+              <textarea
+                dir="rtl"
+                rows={4}
+                value={s.manualVerseText}
+                onChange={(e) => set({ manualVerseText: e.target.value })}
+                onPaste={(e) => {
+                  // Capture the pasted text, strip ayah markers (﴾N﴿) via
+                  // the shared extractAyahMarkers helper, then insert at
+                  // the current cursor position. Preserves any text the
+                  // user already typed before/after the paste point.
+                  e.preventDefault();
+                  const pasted = e.clipboardData.getData('text');
+                  const { cleaned } = extractAyahMarkers(pasted);
+                  const ta = e.currentTarget;
+                  const start = ta.selectionStart ?? ta.value.length;
+                  const end   = ta.selectionEnd   ?? ta.value.length;
+                  const next  = ta.value.slice(0, start) + cleaned + ta.value.slice(end);
+                  set({ manualVerseText: next });
+                  // Restore cursor right after the inserted text.
+                  requestAnimationFrame(() => {
+                    if (ta.isConnected) {
+                      const pos = start + cleaned.length;
+                      ta.setSelectionRange(pos, pos);
+                      ta.focus();
+                    }
+                  });
+                }}
+                placeholder="اكتب أو الصق نصّ الآية هنا. علامات ﴾﴿ ستُحذف عند اللصق."
+                className="w-full p-2 border border-gray-300 rounded font-amiri text-base leading-loose resize-y"
+                aria-label="نصّ الآية اليدوي"
+              />
+            </label>
+            <p className="text-xs text-gray-400 mt-1">
+              السورة وأرقام الآيات أدناه تُستخدم فقط لاسم السورة في معلومات الآية.
+            </p>
+          </div>
+        )}
+
         <div>
-          <span className="block text-sm font-semibold text-gray-700 mb-1">السورة</span>
+          <span className="block text-sm font-semibold text-gray-700 mb-1">
+            {s.verseSource === 'manual' ? 'السورة (للاسم فقط)' : 'السورة'}
+          </span>
           <SurahPicker
             value={s.surah}
             onChange={(next) => {
@@ -195,37 +285,41 @@ export default function VerseControls() {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <label className="block">
-            <span className="block text-sm font-semibold text-gray-700 mb-1">من الآية</span>
-            <input
-              type="number"
-              min={1}
-              max={maxAyah}
-              value={s.ayahFrom}
-              onChange={(e) => {
-                const next = Math.max(1, Math.min(maxAyah, Number(e.target.value) || 1));
-                set({ ayahFrom: next, ayahTo: Math.max(s.ayahTo, next) });
-              }}
-              className="w-full p-2 border border-gray-300 rounded"
-            />
-          </label>
-          <label className="block">
-            <span className="block text-sm font-semibold text-gray-700 mb-1">إلى الآية</span>
-            <input
-              type="number"
-              min={s.ayahFrom}
-              max={maxAyah}
-              value={s.ayahTo}
-              onChange={(e) => {
-                const next = Math.max(s.ayahFrom, Math.min(maxAyah, Number(e.target.value) || s.ayahFrom));
-                set({ ayahTo: next });
-              }}
-              className="w-full p-2 border border-gray-300 rounded"
-            />
-          </label>
-        </div>
-        <p className="text-xs text-gray-500">الحد الأقصى: {enDigitsToAr(maxAyah)} آية</p>
+        {s.verseSource === 'corpus' && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="block text-sm font-semibold text-gray-700 mb-1">من الآية</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={maxAyah}
+                  value={s.ayahFrom}
+                  onChange={(e) => {
+                    const next = Math.max(1, Math.min(maxAyah, Number(e.target.value) || 1));
+                    set({ ayahFrom: next, ayahTo: Math.max(s.ayahTo, next) });
+                  }}
+                  className="w-full p-2 border border-gray-300 rounded"
+                />
+              </label>
+              <label className="block">
+                <span className="block text-sm font-semibold text-gray-700 mb-1">إلى الآية</span>
+                <input
+                  type="number"
+                  min={s.ayahFrom}
+                  max={maxAyah}
+                  value={s.ayahTo}
+                  onChange={(e) => {
+                    const next = Math.max(s.ayahFrom, Math.min(maxAyah, Number(e.target.value) || s.ayahFrom));
+                    set({ ayahTo: next });
+                  }}
+                  className="w-full p-2 border border-gray-300 rounded"
+                />
+              </label>
+            </div>
+            <p className="text-xs text-gray-500">الحد الأقصى: {enDigitsToAr(maxAyah)} آية</p>
+          </>
+        )}
       </fieldset>
 
       <fieldset className="space-y-3">

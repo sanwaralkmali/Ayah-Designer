@@ -30,6 +30,7 @@ import {
   deleteUploadFromIdb,
   clearUploadsFromIdb,
 } from './idb';
+import { generateUid } from '@/lib/uid';
 
 export type UploadEntry = {
   /** Canonical id — also the value written to state.bg. */
@@ -134,7 +135,7 @@ export function listUploads(): ReadonlyArray<UploadEntry> {
  * If IDB is unavailable, the upload still works for the current session.
  */
 export function addUpload(file: File): UploadEntry {
-  const id    = `upload-${crypto.randomUUID()}`;
+  const id    = `upload-${generateUid()}`;
   const url   = URL.createObjectURL(file);
   const uploadedAt = Date.now();
   const entry: UploadEntry = {

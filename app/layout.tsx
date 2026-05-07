@@ -4,6 +4,7 @@ import {
   cairo, amiri, scheherazade, notoNaskh, lateef, arefRuqaa,
   reemKufi, tajawal, markaziText, elMessiri, mirza,
   katibeh, notoKufi, notoNastaliq, rakkas, vazirmatn, harmattan, lalezar, gulzar,
+  arefRuqaaInk, ibmPlex, reemKufiInk,
 } from '@/data/fonts';
 import './globals.css';
 import './print.css';
@@ -38,6 +39,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     harmattan.variable,
     lalezar.variable,
     gulzar.variable,
+    arefRuqaaInk.variable,
+    ibmPlex.variable,
+    reemKufiInk.variable,
   ].join(' ');
 
   return (

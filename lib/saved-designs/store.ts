@@ -21,6 +21,8 @@
 
 'use client';
 
+import { generateUid } from '@/lib/uid';
+
 const STORAGE_KEY = 'quran-tools.saved-designs.v1';
 const MAX_DESIGNS = 50;
 
@@ -81,7 +83,7 @@ export function saveDesign(name: string, urlParams: string): SavedDesign {
   const list = ensureCache();
   const trimmed = name.trim();
   const entry: SavedDesign = {
-    id:        `design-${crypto.randomUUID()}`,
+    id:        `design-${generateUid()}`,
     name:      trimmed.length > 0 ? trimmed.slice(0, 80) : 'تصميم بدون اسم',
     savedAt:   Date.now(),
     urlParams,
